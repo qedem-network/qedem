@@ -1,5 +1,5 @@
 diff --git a/evmd/app.go b/evmd/app.go
-index 747eb29..6c32511 100644
+index 747eb29..6ea4386 100644
 --- a/evmd/app.go
 +++ b/evmd/app.go
 @@ -8,6 +8,7 @@ import (
@@ -84,14 +84,32 @@ index 747eb29..6c32511 100644
  	)
  
  	// enable virtual fee collection
-@@ -550,6 +576,7 @@ func NewExampleApp(
+@@ -550,13 +576,14 @@ func NewExampleApp(
  		feegrantmodule.NewAppModule(appCodec, app.AccountKeeper, app.BankKeeper, app.FeeGrantKeeper, app.interfaceRegistry),
  		gov.NewAppModule(appCodec, &app.GovKeeper, app.AccountKeeper, app.BankKeeper),
  		mint.NewAppModule(appCodec, app.MintKeeper, app.AccountKeeper, nil),
+-		slashing.NewAppModule(appCodec, app.SlashingKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, app.interfaceRegistry),
 +		monetary.NewAppModule(app.MonetaryKeeper),
- 		slashing.NewAppModule(appCodec, app.SlashingKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, app.interfaceRegistry),
++		ownershipguard.Slashing(slashing.NewAppModule(appCodec, app.SlashingKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, app.interfaceRegistry), app.SlashingKeeper),
  		distr.NewAppModule(appCodec, app.DistrKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper),
  		staking.NewAppModule(appCodec, app.StakingKeeper, app.AccountKeeper, app.BankKeeper),
+ 		upgrade.NewAppModule(app.UpgradeKeeper, app.AccountKeeper.AddressCodec()),
+ 		evidence.NewAppModule(app.EvidenceKeeper),
+ 		authzmodule.NewAppModule(appCodec, app.AuthzKeeper, app.AccountKeeper, app.BankKeeper, app.interfaceRegistry),
+-		consensus.NewAppModule(appCodec, app.ConsensusParamsKeeper),
++		ownershipguard.Consensus(consensus.NewAppModule(appCodec, app.ConsensusParamsKeeper), app.ConsensusParamsKeeper),
+ 		vesting.NewAppModule(app.AccountKeeper, app.BankKeeper),
+ 		// IBC modules
+ 		ibc.NewAppModule(app.IBCKeeper),
+@@ -564,7 +591,7 @@ func NewExampleApp(
+ 		transferModule,
+ 		// Cosmos EVM modules
+ 		vmModule,
+-		feemarket.NewAppModule(app.FeeMarketKeeper),
++		ownershipguard.Feemarket(feemarket.NewAppModule(app.FeeMarketKeeper), app.FeeMarketKeeper),
+ 		erc20.NewAppModule(app.Erc20Keeper, app.AccountKeeper),
+ 	)
+ 
 @@ -599,6 +626,8 @@ func NewExampleApp(
  	// NOTE: capability module's beginblocker must come before any modules using capabilities (e.g. IBC)
  	app.ModuleManager.SetOrderBeginBlockers(

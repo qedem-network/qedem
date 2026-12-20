@@ -53,15 +53,13 @@ var forbidden = map[string]Article{
 	"/cosmos.distribution.v1beta1.MsgUpdateParams": ArticleMoney,
 
 	// --- Article 3: openness ---
-	// e.g. an unbonding period of 100 years would lock every staked coin;
-	// a 100% slash fraction would confiscate delegators' coins.
-	"/cosmos.staking.v1beta1.MsgUpdateParams":  ArticleOpenness,
-	"/cosmos.slashing.v1beta1.MsgUpdateParams": ArticleOpenness,
-	// absurd minimum fees or signature costs would price everyone out.
-	"/cosmos.evm.feemarket.v1.MsgUpdateParams": ArticleOpenness,
-	"/cosmos.auth.v1beta1.MsgUpdateParams":     ArticleOpenness,
-	// block gas 0 would stop the chain.
-	"/cosmos.consensus.v1.MsgUpdateParams": ArticleOpenness,
+	// e.g. an unbonding period of 100 years would lock every staked coin.
+	"/cosmos.staking.v1beta1.MsgUpdateParams": ArticleOpenness,
+	// absurd signature costs would price everyone out.
+	"/cosmos.auth.v1beta1.MsgUpdateParams": ArticleOpenness,
+	// Fees, block gas and the downtime penalty are dials (dials.go): they move only in the
+	// direction that protects users, by a bounded step. A 100% slash, an absurd fee floor or
+	// block gas 0 stay impossible.
 
 	// --- Article 4: process ---
 	"/cosmos.gov.v1.MsgUpdateParams": ArticleProcess,
@@ -89,6 +87,13 @@ func (v *Violation) Error() string {
 
 // Check returns nil if the message type may execute, or a *Violation.
 func Check(typeURL string) error {
+	// Dials (dials.go): allowed only where the handler that enforces their bounds is installed.
+	if _, ok := bounded[typeURL]; ok {
+		if enforced[typeURL] {
+			return nil
+		}
+		return &Violation{TypeURL: typeURL, Article: ArticleDials}
+	}
 	if a, ok := forbidden[typeURL]; ok {
 		return &Violation{TypeURL: typeURL, Article: a}
 	}

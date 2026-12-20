@@ -45,6 +45,13 @@ def main(root):
          '\t// governance proposal. Set before services are registered so that every\n'
          '\t// handler is wrapped. There is no key or message that can remove it.\n'
          '\tbApp.SetCircuitBreaker(ownershipguard.New())\n'),
+        # constitution dials: fee floor, block gas and downtime penalty move only within bounds
+        ('\t\tslashing.NewAppModule(appCodec, app.SlashingKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, app.interfaceRegistry),\n',
+         '\t\townershipguard.Slashing(slashing.NewAppModule(appCodec, app.SlashingKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, app.interfaceRegistry), app.SlashingKeeper),\n'),
+        ('\t\tconsensus.NewAppModule(appCodec, app.ConsensusParamsKeeper),\n',
+         '\t\townershipguard.Consensus(consensus.NewAppModule(appCodec, app.ConsensusParamsKeeper), app.ConsensusParamsKeeper),\n'),
+        ('\t\tfeemarket.NewAppModule(app.FeeMarketKeeper),\n',
+         '\t\townershipguard.Feemarket(feemarket.NewAppModule(app.FeeMarketKeeper), app.FeeMarketKeeper),\n'),
         # store key + keeper field
         ('minttypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,',
          'minttypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,\n\t\tmonetary.StoreKey,'),
