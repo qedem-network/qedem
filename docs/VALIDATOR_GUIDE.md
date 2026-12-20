@@ -77,6 +77,8 @@ ownershipd-pq init "$MONIKER" --chain-id qedem-testnet-1 --consensus-key-algo ml
 `--consensus-key-algo ml_dsa_65` is required. The chain accepts only ML-DSA-65 validator keys, so
 a node created without it can never become a validator.
 
+Use a name without quotes.
+
 Fetch the genesis from the public RPC and check it:
 ```bash
 curl -sf https://rpc.qedem.net/comet/genesis \
@@ -172,7 +174,7 @@ that one.
 
 - **For gas:** https://faucet.qedem.net gives 10 QDM a day.
 - **For stake:** apply in the validator form on qedem.org, or write to contact@qedem.org with your
-  `cosmos1...` address and moniker. The team sends testnet stake.
+  `cosmos1...` address and moniker. The team sends 1,100 testnet QDM: 1,000 to stake and 100 for gas.
 
 ## 7. Become a validator
 ```bash
@@ -197,6 +199,7 @@ Check that you are in the set:
 ```bash
 curl -s localhost:26657/status | jq -r '.result.validator_info.voting_power'    # above 0 = active
 ```
+If it stays 0 after a minute, see why: `ownershipd-pq q tx <txhash> --node tcp://127.0.0.1:26657`
 
 ## 8. Keep it running: the rules that cost stake
 Testnet values, read from the chain on 20 December 2026:
