@@ -1,7 +1,8 @@
 # Run a Qedem testnet validator
 
-Last checked: 17 December 2026, against `qedem-testnet-1`. Steps 3 to 5 (create, configure, start) were
-run on a fresh node with only the public peer below, which joined the live chain by state sync.
+Last checked: 20 December 2026, with the released binary. Steps 2 to 5 (install, create, configure, start) were
+run on a fresh node, which joined the live chain by state sync. Steps 6 to 8 (account, create the validator,
+unjail) were run on a separate local copy of the network.
 Every node keeps at least the last 100,000 blocks (about 5.6 days), so a new node starts from a recent snapshot, not from block 1.
 
 Qedem is an EVM chain whose validators sign every block with **ML-DSA-65**, the NIST post-quantum
@@ -153,6 +154,10 @@ Go on only when `catching_up` is `false` **and** `latest_block_height` matches h
 
 ## 6. Create your account and get testnet QDM (as `qedem`)
 ```bash
+su - qedem                               # a new shell, so set these two again
+export MONIKER="your-validator-name"     # the same name as in step 3
+export QHOME=$HOME/.qedem
+
 ownershipd-pq keys add val --algo eth_secp256k1 --keyring-backend file --home $QHOME
 ```
 - **Write the 24-word mnemonic on paper.** It is the only way to recover this account.
@@ -194,11 +199,11 @@ curl -s localhost:26657/status | jq -r '.result.validator_info.voting_power'    
 ```
 
 ## 8. Keep it running: the rules that cost stake
-Testnet values, read from the chain on 8 December 2026:
+Testnet values, read from the chain on 20 December 2026:
 
 | Event | What happens |
 |---|---|
-| Missing more than 50 of the last 100 blocks (about a minute and a half offline) | **Jailed for 10 minutes and 1% of the stake is slashed** |
+| Missing more than 5,000 of the last 10,000 blocks (about 6.5 hours offline) | **Jailed for at least 10 minutes and 0.01% of the stake is slashed** |
 | Signing two different blocks at the same height (double signing) | **5% slashed and removed for good** (tombstoned) |
 | Unbonding | 21 days |
 | Validator set | at most 100 validators, by stake |
@@ -207,6 +212,7 @@ Mainnet values will be published before mainnet.
 
 **After a jail,** once the 10 minutes have passed:
 ```bash
+export QHOME=$HOME/.qedem      # as `qedem`; needed again in every new shell
 ownershipd-pq tx slashing unjail --from val --chain-id qedem-testnet-1 --keyring-backend file \
   --home $QHOME --node tcp://127.0.0.1:26657 --gas 300000 --gas-prices 10000000000aqdm -y
 ```
