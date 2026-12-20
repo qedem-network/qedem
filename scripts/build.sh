@@ -42,7 +42,9 @@ die() { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 
 command -v git >/dev/null || die "git is not installed"
 command -v go  >/dev/null || die "Go is not installed (https://go.dev/dl/, version 1.25 or newer)"
-export GOTOOLCHAIN="${GOTOOLCHAIN:-auto}"
+# The Go version the released testnet binary was built with; Go downloads it if needed. A newer
+# Go builds too, but bytedance/sonic v1.15 does not support 1.27 and then prints a warning on every command.
+export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.26.10}"
 
 log "1/4  Upstream Cosmos EVM $UPSTREAM_REF ($TRACK track)"
 if [[ ! -d "$SRC/.git" ]]; then
