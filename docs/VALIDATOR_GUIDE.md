@@ -9,9 +9,9 @@ Qedem is an EVM chain whose validators sign every block with **ML-DSA-65**, the 
 signature standard. This guide takes a Linux server from zero to an active testnet validator in
 about 30 minutes.
 
-> **Testnet only.** Testnet QDM have no value. Running a testnet validator earns no mainnet coins
-> unless separately announced. How the mainnet genesis validator set is chosen will be published
-> before mainnet. The Qedem team will **never** ask for your mnemonic, passphrase or key files.
+> **Testnet only.** Testnet QDM have no value. Independent operators can share a pool of 3,000,000 QDM
+> at mainnet: see [Reward for testnet validators](#reward-for-testnet-validators). How the mainnet
+> genesis validator set is chosen will be published before mainnet. The Qedem team will **never** ask for your mnemonic, passphrase or key files.
 
 ## 0. What you need
 | | Minimum |
@@ -231,6 +231,25 @@ ownershipd-pq tx slashing unjail --from val --chain-id qedem-testnet-1 --keyring
 1. Stop the node: `systemctl stop qedemd`.
 2. Replace `/usr/local/bin/ownershipd-pq` and check its SHA-256.
 3. Start it again: `systemctl start qedemd`.
+
+## Reward for testnet validators
+Independent operators who run a testnet validator share a pool of **3,000,000 QDM** at mainnet genesis.
+
+**To qualify:**
+- **Sign at least 95% of blocks,** from the day your validator joins until the testnet period ends.
+- **Install upgrades on time,** within the window given in each announcement.
+- **Never double sign.**
+
+**How it is paid:**
+- **As locked stake.** You can stake it from mainnet genesis, but you can't transfer it until it unlocks. It unlocks gradually over 12 months.
+- **One share per operator,** however many validators you run, up to 150,000 QDM. If the cap leaves part of the pool unused, that part stays in the community allocation.
+- **Not to us.** Validators run by the Qedem team get nothing from this pool.
+
+**Before you decide:**
+- It is paid only if mainnet launches, and only where the law allows it. The mainnet date is not final.
+- We will publish the end date, the exact split and the unlock schedule before mainnet.
+- QDM is not traded anywhere, and we promise nothing about its future value.
+- You never have to pay anything or share your keys to receive it.
 
 ## Help
 - **Questions:** contact@qedem.org.
