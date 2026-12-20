@@ -1,0 +1,46 @@
+{
+  "$schema": "../../assetlist.schema.json",
+  "chain_name": "qedemtestnet",
+  "assets": [
+    {
+      "description": "The native coin of the Qedem Testnet. Testnet QDM has no value.",
+      "extended_description": "QDM pays gas and is the staking and governance coin of the Qedem Testnet (qedem-testnet-1). It has 18 decimals: 1 QDM = 10^18 aqdm. The same balance is visible to EVM tools as the chain's native currency (EVM chain ID 16180339). Testnet QDM is free from https://faucet.qedem.net.",
+      "denom_units": [
+        {
+          "denom": "aqdm",
+          "exponent": 0,
+          "aliases": [
+            "attoqdm"
+          ]
+        },
+        {
+          "denom": "qdm",
+          "exponent": 18
+        }
+      ],
+      "type_asset": "sdk.coin",
+      "base": "aqdm",
+      "name": "Qedem",
+      "display": "qdm",
+      "symbol": "QDM",
+      "images": [
+        {
+          "png": "https://raw.githubusercontent.com/cosmos/chain-registry/master/testnets/qedemtestnet/images/qedem-coin-256.png",
+          "svg": "https://raw.githubusercontent.com/cosmos/chain-registry/master/testnets/qedemtestnet/images/qedem-coin.svg",
+          "theme": {
+            "circle": true
+          }
+        }
+      ],
+      "keywords": [
+        "evm",
+        "post-quantum",
+        "ml-dsa-65",
+        "testnet"
+      ],
+      "socials": {
+        "website": "https://qedem.org"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+.build/
+.localnet*/
+bin/
+results/
+wallets/out/
+TEST_REPORT.local.md
+__pycache__/
+*.pyc
+node_modules/
+.env
+*.key
+*.pem

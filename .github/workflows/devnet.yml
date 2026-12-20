@@ -1,0 +1,230 @@
+# Builds the node, starts 4 validators and runs every proof test on GitHub's
+# servers. The report (TEST_REPORT.local.md) and node logs are attached to
+# each run as an artifact.
+name: devnet-proof
+
+on:
+  push:
+    branches-ignore: [results, results-baseline, results-pq]
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Also run the same attacks against unmodified Cosmos EVM"
+        type: boolean
+        default: false
+
+# contents: write lets the run save its report to the "results" branch,
+# so the report can be read with plain git (no artifact download needed).
+permissions:
+  contents: write
+
+# A new push cancels a run that is still going for the same branch.
+concurrency:
+  group: devnet-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.25.9", cache: false }
+      - run: cd protocol && go vet ./... && go test -count=1 -cover ./...
+      - run: python3 tests/test_schedule_crosscheck.py
+
+  devnet:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.25.9", cache: false }
+      - name: Restore Go modules and build cache
+        id: gocache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ runner.os }}-evm-v0.7.4-${{ hashFiles('chain/**', 'protocol/**') }}
+          restore-keys: |
+            go-${{ runner.os }}-evm-v0.7.4-
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tools (jq is preinstalled on GitHub runners)
+        timeout-minutes: 5
+        run: |
+          jq --version
+          python -m pip install --quiet eth-account dilithium-py "mcp==2.3.0" jsonschema
+      - name: Build ownershipd
+        timeout-minutes: 40
+        run: ./scripts/build.sh
+      # Saved right after a successful build, even if a later test fails.
+      - name: Save Go modules and build cache
+        if: steps.gocache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ steps.gocache.outputs.cache-primary-key }}
+      - name: Start 4 validators
+        timeout-minutes: 5
+        run: ./scripts/localnet.sh start
+      - name: Proof tests
+        timeout-minutes: 20
+        run: ./scripts/attack_tests.sh
+      - name: Resource use of one validator (RAM, CPU, disk per block)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 6
+        run: OUT_DIR=/tmp/explorer-out ./scripts/resource_probe.sh
+      - name: Block explorer (Blockscout) on the live network
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          python -m pip install --quiet playwright && python -m playwright install --with-deps chromium >/dev/null
+          OUT_DIR=/tmp/explorer-out ./scripts/explorer_smoke.sh
+      - name: Stop
+        if: always()
+        run: ./scripts/localnet.sh stop || true
+      - name: Save report to the "results" branch
+        if: always()
+        run: |
+          mkdir -p /tmp/results/logs /tmp/results/explorer
+          cp -r /tmp/explorer-out/. /tmp/results/explorer/ 2>/dev/null || true
+          cp TEST_REPORT.local.md /tmp/results/ 2>/dev/null || echo "no report (build or start failed)" > /tmp/results/TEST_REPORT.local.md
+          for f in .localnet/logs/*.log; do [ -f "$f" ] && tail -n 400 "$f" > "/tmp/results/logs/$(basename "$f")"; done
+          echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID  commit: $GITHUB_SHA" > /tmp/results/RUN.txt
+          cd /tmp/results && git init -q && git checkout -q -b results
+          git -c user.name=devnet-bot -c user.email=devnet-bot@users.noreply.github.com add -A
+          git -c user.name=devnet-bot -c user.email=devnet-bot@users.noreply.github.com commit -qm "results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: devnet-report
+          path: |
+            TEST_REPORT.local.md
+            .localnet/logs/
+            .localnet/node0/config/genesis.json
+          if-no-files-found: warn
+
+  # Post-quantum consensus: the same chain built on Cosmos EVM's SDK v0.55 /
+  # CometBFT v0.40 line, where every validator signs with an ML-DSA-65 key.
+  devnet-pq:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TRACK: pq
+      BIN: ${{ github.workspace }}/bin/ownershipd-pq
+      NET: ${{ github.workspace }}/.localnet-pq
+      CONSENSUS_KEY_ALGO: ml_dsa_65
+      EXPECT_PQ_CONSENSUS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.25.9", cache: false }
+      - name: Restore Go cache (pq track)
+        id: gocache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ runner.os }}-evm-pq-115bbed-${{ hashFiles('chain/**', 'protocol/**') }}
+          restore-keys: |
+            go-${{ runner.os }}-evm-pq-115bbed-
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: jq --version && python -m pip install --quiet eth-account dilithium-py "mcp==2.3.0" jsonschema
+        timeout-minutes: 5
+      - name: Build ownershipd-pq
+        timeout-minutes: 40
+        run: ./scripts/build.sh
+      - name: Save Go cache (pq track)
+        if: steps.gocache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ steps.gocache.outputs.cache-primary-key }}
+      - name: Start 4 post-quantum validators
+        timeout-minutes: 5
+        run: ./scripts/localnet.sh start
+      - name: Proof tests
+        timeout-minutes: 25
+        run: ./scripts/attack_tests.sh
+      - name: Resource use of one post-quantum validator
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 6
+        run: OUT_DIR=/tmp/rp ./scripts/resource_probe.sh
+      - name: Stop
+        if: always()
+        run: ./scripts/localnet.sh stop || true
+      - name: Save report to the "results-pq" branch
+        if: always()
+        run: |
+          mkdir -p /tmp/rp/logs
+          cp TEST_REPORT.local.md /tmp/rp/TEST_REPORT.pq.md 2>/dev/null || echo "no report (build or start failed)" > /tmp/rp/TEST_REPORT.pq.md
+          for f in .localnet-pq/logs/*.log; do [ -f "$f" ] && tail -n 400 "$f" > "/tmp/rp/logs/$(basename "$f")"; done
+          cp .localnet-pq/node0/config/genesis.json /tmp/rp/ 2>/dev/null || true
+          echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID  commit: $GITHUB_SHA" > /tmp/rp/RUN.txt
+          cd /tmp/rp && git init -q && git checkout -q -b results-pq
+          git -c user.name=devnet-bot -c user.email=devnet-bot@users.noreply.github.com add -A
+          git -c user.name=devnet-bot -c user.email=devnet-bot@users.noreply.github.com commit -qm "pq results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" results-pq
+
+  baseline:
+    if: github.event_name == 'workflow_dispatch' && inputs.baseline
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BIN: ${{ github.workspace }}/bin/evmd-upstream
+      NET: ${{ github.workspace }}/.localnet-upstream
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.25.9", cache: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: jq --version && python -m pip install --quiet eth-account dilithium-py "mcp==2.3.0" jsonschema
+        timeout-minutes: 5
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ runner.os }}-evm-v0.7.4-${{ hashFiles('chain/**', 'protocol/**') }}
+          restore-keys: |
+            go-${{ runner.os }}-evm-v0.7.4-
+      - run: ./scripts/build.sh --baseline
+      - run: ./scripts/localnet.sh start
+      - run: ./scripts/attack_tests.sh
+      - name: Save report to the "results-baseline" branch
+        if: always()
+        run: |
+          mkdir -p /tmp/rb/logs
+          cp TEST_REPORT.local.md /tmp/rb/TEST_REPORT.upstream.md 2>/dev/null || echo "no report" > /tmp/rb/TEST_REPORT.upstream.md
+          for f in .localnet-upstream/logs/*.log; do [ -f "$f" ] && tail -n 300 "$f" > "/tmp/rb/logs/$(basename "$f")"; done
+          echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID  commit: $GITHUB_SHA" > /tmp/rb/RUN.txt
+          cd /tmp/rb && git init -q && git checkout -q -b results-baseline
+          git -c user.name=devnet-bot -c user.email=devnet-bot@users.noreply.github.com add -A
+          git -c user.name=devnet-bot -c user.email=devnet-bot@users.noreply.github.com commit -qm "baseline results for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" results-baseline
+      - if: always()
+        run: cp TEST_REPORT.local.md TEST_REPORT.upstream.md || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-report
+          path: |
+            TEST_REPORT.upstream.md
+            .localnet-upstream/logs/

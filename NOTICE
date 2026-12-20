@@ -1,0 +1,14 @@
+Qedem
+Copyright 2026 The Qedem contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The Solidity contracts in contracts/ carry their own SPDX header (MIT).
+
+The Qedem node is built from upstream projects that the build script
+downloads at pinned versions. They are not copied into this repository:
+
+  Cosmos EVM   https://github.com/cosmos/evm          Apache License 2.0
+  Cosmos SDK   https://github.com/cosmos/cosmos-sdk   Apache License 2.0
+  CometBFT     https://github.com/cometbft/cometbft   Apache License 2.0
+  CIRCL        https://github.com/cloudflare/circl    BSD 3-Clause License
+               (ML-DSA-65, the post-quantum signature scheme of NIST FIPS 204)

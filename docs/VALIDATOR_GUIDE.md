@@ -1,0 +1,231 @@
+# Run a Qedem testnet validator
+
+Last checked: 17 December 2026, against `qedem-testnet-1`. Steps 3 to 5 (create, configure, start) were
+run on a fresh node with only the public peer below, which joined the live chain by state sync.
+Every node keeps at least the last 100,000 blocks (about 5.6 days), so a new node starts from a recent snapshot, not from block 1.
+
+Qedem is an EVM chain whose validators sign every block with **ML-DSA-65**, the NIST post-quantum
+signature standard. This guide takes a Linux server from zero to an active testnet validator in
+about 30 minutes.
+
+> **Testnet only.** Testnet QDM have no value. Running a testnet validator earns no mainnet coins
+> unless separately announced. How the mainnet genesis validator set is chosen will be published
+> before mainnet. The Qedem team will **never** ask for your mnemonic, passphrase or key files.
+
+## 0. What you need
+| | Minimum |
+|---|---|
+| Server | 2 vCPU, 4 GB RAM, 80 GB SSD (our smallest testnet validators run on 1 vCPU / 2 GB) |
+| System | Linux x86-64: Ubuntu 22.04, 24.04 or 26.04 |
+| Network | Always on, a public IP, TCP port **26656** open inbound |
+| Binary | `ownershipd-pq`, from the public GitHub release (step 2), checked by SHA-256 |
+| Stake | Testnet QDM: gas from the faucet, stake from the team (step 6) |
+
+Network facts used below:
+
+| | |
+|---|---|
+| Chain ID (Cosmos) | `qedem-testnet-1` |
+| EVM chain ID | `16180339` |
+| Denom | `aqdm` (1 QDM = 10^18 aqdm) |
+| Gas price floor | 10 gwei = `10000000000aqdm` |
+| Public RPC | https://rpc.qedem.net (`/comet/`, `/rest/`) |
+| Faucet / explorer | https://faucet.qedem.net · https://explorer.qedem.net |
+
+## 1. Prepare the server
+Run as root once, then work as the new `qedem` user.
+
+```bash
+apt update && apt install -y curl jq python3
+adduser --disabled-password --gecos "" qedem
+
+# firewall: SSH and P2P only. RPC, REST, gRPC and metrics stay on 127.0.0.1
+ufw default deny incoming
+ufw allow OpenSSH
+ufw allow 26656/tcp
+ufw enable
+
+# the clock must be right: block times and signatures depend on it
+timedatectl set-ntp true && timedatectl | grep -i synchronized
+```
+
+Use SSH keys and turn off password login (`PasswordAuthentication no` in `/etc/ssh/sshd_config`).
+
+## 2. Install the binary
+```bash
+# Ubuntu 24.04 or newer (glibc 2.38+):
+REL=https://github.com/qedem-network/qedem/releases/download/testnet-1
+curl -fLo /tmp/ownershipd-pq.gz $REL/qedemd-linux-amd64.gz
+echo "5b908dbedb5b2eec154a8246c96422f185f857ded142195f9397b978db8f4404  /tmp/ownershipd-pq.gz" | sha256sum -c -
+# Ubuntu 22.04 instead: $REL/qedemd-linux-amd64-glibc2.35.gz with
+#   8df3d55a7db6b2b210ac7a62720d666d014d1acf8dda7cca3c2e5c409cfb7d8c
+# The release's SHA256SUMS lists both, and the genesis.
+gunzip -c /tmp/ownershipd-pq.gz > /usr/local/bin/ownershipd-pq
+chmod 755 /usr/local/bin/ownershipd-pq
+```
+Do not continue if `sha256sum` does not print `OK`.
+
+## 3. Create the node (as `qedem`)
+```bash
+su - qedem
+export MONIKER="your-validator-name"     # public, shown on the explorer
+export QHOME=$HOME/.qedem
+
+ownershipd-pq init "$MONIKER" --chain-id qedem-testnet-1 --consensus-key-algo ml_dsa_65 --home $QHOME
+```
+`--consensus-key-algo ml_dsa_65` is required. The chain accepts only ML-DSA-65 validator keys, so
+a node created without it can never become a validator.
+
+Fetch the genesis from the public RPC and check it:
+```bash
+curl -sf https://rpc.qedem.net/comet/genesis \
+  | python3 -c "import json,sys; json.dump(json.load(sys.stdin)['result']['genesis'], open(sys.argv[1], 'w'))" \
+    $QHOME/config/genesis.json
+ownershipd-pq genesis validate-genesis --home $QHOME
+grep -o '"chain_id":"[^"]*"' $QHOME/config/genesis.json      # must print qedem-testnet-1
+```
+Use `python3` as shown, not `jq`: `jq` 1.6 can round very large numbers.
+
+## 4. Configure
+```bash
+PEERS="6a862f3539f55950f69bcc6b2eae01215d9887a3@rpc.qedem.net:26656"    # the node finds the other validators from here
+MYIP=$(curl -s https://api.ipify.org)
+
+sed -i -e "s|^persistent_peers = .*|persistent_peers = \"$PEERS\"|" \
+       -e "s|^external_address = .*|external_address = \"$MYIP:26656\"|" \
+       -e 's|^type = "flood"|type = "app"|' \
+       -e 's|^timeout_commit = .*|timeout_commit = "4s"|' $QHOME/config/config.toml
+
+# state sync: start from a snapshot the validators take every 1,000 blocks
+TRUST=$(curl -sf https://rpc.qedem.net/comet/block | python3 -c "import json,sys; print(int(json.load(sys.stdin)['result']['block']['header']['height']) - 2000)")
+TRUST_HASH=$(curl -sf "https://rpc.qedem.net/comet/block?height=$TRUST" | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['block_id']['hash'])")
+sed -i -e '/^\[statesync\]/,/^\[/ s|^enable = .*|enable = true|' \
+       -e "s|^rpc_servers = .*|rpc_servers = \"https://rpc.qedem.net:443/comet/,https://rpc.qedem.net:443/comet/\"|" \
+       -e "s|^trust_height = .*|trust_height = $TRUST|" \
+       -e "s|^trust_hash = .*|trust_hash = \"$TRUST_HASH\"|" $QHOME/config/config.toml
+
+sed -i -e 's|^minimum-gas-prices = .*|minimum-gas-prices = "0aqdm"|' \
+       -e 's|^pruning = .*|pruning = "custom"|' \
+       -e 's|^pruning-keep-recent = .*|pruning-keep-recent = "100"|' \
+       -e 's|^pruning-interval = .*|pruning-interval = "10"|' \
+       -e 's|^min-retain-blocks = .*|min-retain-blocks = 51840|' \
+       -e 's|^iavl-cache-size = .*|iavl-cache-size = 100000|' \
+       -e 's|^evm-chain-id = .*|evm-chain-id = 16180339|' $QHOME/config/app.toml
+```
+
+| Setting | Why |
+|---|---|
+| `type = "app"` | Qedem's EVM mempool needs CometBFT's app mempool |
+| `timeout_commit = "4s"` | the network makes a block every ~5 s. Another value makes the blocks you propose faster or slower than the rest |
+| `[statesync]` | blocks older than the last ~100,000 (about 5.6 days) are pruned on every node, so a new node starts from a verified snapshot. The light client checks it against the validators' ML-DSA signatures |
+| `evm-chain-id = 16180339` | the default (262144) is wrong for Qedem |
+| `minimum-gas-prices = "0aqdm"` | the chain itself enforces the 10 gwei floor |
+| pruning and `min-retain-blocks` | keeps the disk small. The setting is 51,840 blocks, but a node never drops blocks newer than the chain's evidence limit: 100,000 blocks, about 5.6 days |
+| `iavl-cache-size = 100000` | the default cache grew our nodes to 1.5 GB of memory |
+
+## 5. Run it under systemd (as root)
+```bash
+cat > /etc/systemd/system/qedemd.service <<'EOF'
+[Unit]
+Description=Qedem testnet node
+After=network-online.target
+
+[Service]
+User=qedem
+ExecStart=/usr/local/bin/ownershipd-pq start --home /home/qedem/.qedem --chain-id qedem-testnet-1 --minimum-gas-prices=0aqdm --evm.min-tip=0
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable --now qedemd
+journalctl -u qedemd -f        # Ctrl+C to leave
+```
+
+Wait until the node has caught up:
+```bash
+curl -s localhost:26657/status | jq '.result.sync_info | {latest_block_height, catching_up}'
+```
+Go on only when `catching_up` is `false`. The testnet is young, so this takes minutes.
+
+## 6. Create your account and get testnet QDM (as `qedem`)
+```bash
+ownershipd-pq keys add val --algo eth_secp256k1 --keyring-backend file --home $QHOME
+```
+- **Write the 24-word mnemonic on paper.** It is the only way to recover this account.
+- The passphrase protects the key file on the server.
+
+```bash
+ownershipd-pq keys show val -a --keyring-backend file --home $QHOME              # cosmos1...
+ownershipd-pq debug addr $(ownershipd-pq keys show val -a --keyring-backend file --home $QHOME)
+```
+The second command also prints the same account as a 0x address. MetaMask and the faucet use
+that one.
+
+- **For gas:** https://faucet.qedem.net gives 10 QDM a day.
+- **For stake:** apply in the validator form on qedem.org, or write to contact@qedem.org with your
+  `cosmos1...` address and moniker. The team sends testnet stake.
+
+## 7. Become a validator
+```bash
+cat > $QHOME/validator.json <<EOF
+{"pubkey": $(ownershipd-pq comet show-validator --home $QHOME),
+ "amount": "1000000000000000000000aqdm",
+ "moniker": "$MONIKER",
+ "commission-rate": "0.10", "commission-max-rate": "0.20", "commission-max-change-rate": "0.01",
+ "min-self-delegation": "1"}
+EOF
+```
+- `amount` is your stake in aqdm. The example is 1,000 QDM: keep some QDM for gas.
+- Commission is your choice. The values above are a common start.
+
+```bash
+ownershipd-pq tx staking create-validator $QHOME/validator.json --from val \
+  --chain-id qedem-testnet-1 --keyring-backend file --home $QHOME \
+  --node tcp://127.0.0.1:26657 --gas 1000000 --gas-prices 10000000000aqdm -y
+```
+
+Check that you are in the set:
+```bash
+curl -s localhost:26657/status | jq -r '.result.validator_info.voting_power'    # above 0 = active
+```
+
+## 8. Keep it running: the rules that cost stake
+Testnet values, read from the chain on 8 December 2026:
+
+| Event | What happens |
+|---|---|
+| Missing more than 50 of the last 100 blocks (about a minute and a half offline) | **Jailed for 10 minutes and 1% of the stake is slashed** |
+| Signing two different blocks at the same height (double signing) | **5% slashed and removed for good** (tombstoned) |
+| Unbonding | 21 days |
+| Validator set | at most 100 validators, by stake |
+
+Mainnet values will be published before mainnet.
+
+**After a jail,** once the 10 minutes have passed:
+```bash
+ownershipd-pq tx slashing unjail --from val --chain-id qedem-testnet-1 --keyring-backend file \
+  --home $QHOME --node tcp://127.0.0.1:26657 --gas 300000 --gas-prices 10000000000aqdm -y
+```
+
+**Your validator key is `~/.qedem/config/priv_validator_key.json`:**
+- Keep one copy offline, encrypted, for example on a USB stick in a safe place. **Never in cloud storage, never sent to anyone.**
+- **Never run two nodes with the same key at the same time.** That is double signing.
+- **To move servers:** stop the old node and make sure it cannot restart, then start the new one.
+
+**Watch it:**
+- `journalctl -u qedemd -f` shows the log.
+- The `latest_block_height` from step 5 must keep rising.
+- An alert when the height stops for over a minute catches most problems before a jail.
+
+**Upgrades** are announced on the Qedem channels:
+1. Stop the node: `systemctl stop qedemd`.
+2. Replace `/usr/local/bin/ownershipd-pq` and check its SHA-256.
+3. Start it again: `systemctl start qedemd`.
+
+## Help
+- **Questions:** contact@qedem.org.
+- **Security issues** (privately): security@qedem.org.
+- **Official channels** are only those linked on https://qedem.org.

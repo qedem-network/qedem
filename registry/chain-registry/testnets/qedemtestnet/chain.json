@@ -1,0 +1,93 @@
+{
+  "$schema": "../../chain.schema.json",
+  "chain_name": "qedemtestnet",
+  "chain_type": "cosmos",
+  "chain_id": "qedem-testnet-1",
+  "pretty_name": "Qedem Testnet",
+  "status": "live",
+  "network_type": "testnet",
+  "website": "https://qedem.org",
+  "description": "Qedem (QDM) is an EVM-compatible proof-of-stake network built on Cosmos EVM and CometBFT. Validators sign blocks and votes with ML-DSA-65 (NIST FIPS 204) consensus keys, a post-quantum signature scheme; the chain accepts no other validator key type. Ordinary accounts still use standard eth_secp256k1 keys, so MetaMask, ethers and viem work with the EVM JSON-RPC. An ML-DSA-65 verification precompile at 0x0000000000000000000000000000000000000900 lets smart-contract wallets check post-quantum signatures. The EVM chain ID is 16180339 (0xf6e473). This is the public testnet: testnet QDM has no value and is free from the faucet.",
+  "bech32_prefix": "cosmos",
+  "key_algos": [
+    "ethsecp256k1"
+  ],
+  "extra_codecs": [
+    "ethermint"
+  ],
+  "slip44": 60,
+  "fees": {
+    "fee_tokens": [
+      {
+        "denom": "aqdm",
+        "fixed_min_gas_price": 10000000000,
+        "low_gas_price": 10000000000,
+        "average_gas_price": 11250000000,
+        "high_gas_price": 12656250000
+      }
+    ]
+  },
+  "staking": {
+    "staking_tokens": [
+      {
+        "denom": "aqdm"
+      }
+    ],
+    "lock_duration": {
+      "time": "21 days"
+    }
+  },
+  "apis": {
+    "rpc": [
+      {
+        "address": "https://rpc.qedem.net/comet",
+        "provider": "Qedem"
+      }
+    ],
+    "rest": [
+      {
+        "address": "https://rpc.qedem.net/rest",
+        "provider": "Qedem"
+      }
+    ],
+    "wss": [
+      {
+        "address": "wss://rpc.qedem.net/comet/websocket",
+        "provider": "Qedem"
+      }
+    ],
+    "evm-http-jsonrpc": [
+      {
+        "address": "https://rpc.qedem.net",
+        "provider": "Qedem"
+      }
+    ]
+  },
+  "explorers": [
+    {
+      "kind": "Qedem Explorer",
+      "url": "https://explorer.qedem.net",
+      "tx_page": "https://explorer.qedem.net/tx/0x${txHash}",
+      "block_page": "https://explorer.qedem.net/block/${blockHeight}"
+    }
+  ],
+  "images": [
+    {
+      "png": "https://raw.githubusercontent.com/cosmos/chain-registry/master/testnets/qedemtestnet/images/qedem-coin-256.png",
+      "svg": "https://raw.githubusercontent.com/cosmos/chain-registry/master/testnets/qedemtestnet/images/qedem-coin.svg",
+      "theme": {
+        "circle": true
+      }
+    }
+  ],
+  "keywords": [
+    "evm",
+    "cosmos-evm",
+    "post-quantum",
+    "quantum-resistant",
+    "ml-dsa",
+    "ml-dsa-65",
+    "fips-204",
+    "testnet"
+  ]
+}

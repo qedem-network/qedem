@@ -1,0 +1,51 @@
+{
+  "_comment": "Single source of truth for wallet / directory listings. Top level = Qedem MAINNET (EVM 1618033, qedem-1): not running yet, so it lists no endpoints. 'testnet' = the public testnet; its keys override the top level. Edit here, then run: python wallets/render.py --check",
+  "name": "Qedem",
+  "short_name": "qdm",
+  "slug": "qedem",
+  "symbol": "QDM",
+  "coin_name": "Qedem",
+  "decimals": 18,
+  "base_denom": "aqdm",
+  "display_denom": "qdm",
+  "evm_chain_id": 1618033,
+  "cosmos_chain_id": "qedem-1",
+  "bech32_prefix": "cosmos",
+  "slip44": 60,
+  "min_gas_price": 10000000000,
+  "description": "Quantum-safe money you truly own: ML-DSA-65 post-quantum validator signatures, a constitution that forbids freezing or seizing coins, transparent issuance of 1,000,000 QDM per year for 100 years, and 40% of every fee burned.",
+  "website": "https://qedem.org",
+  "github": "https://github.com/qedem-network/qedem",
+  "logo_url": "https://qedem.org/brand/qedem-coin-256.png",
+  "rpc": [],
+  "cosmos_rpc": [],
+  "rest": [],
+  "grpc": [],
+  "explorer": "",
+  "faucets": [],
+  "status": "incubating",
+  "testnet": {
+    "name": "Qedem Testnet",
+    "short_name": "qdm-testnet",
+    "slug": "qedemtestnet",
+    "evm_chain_id": 16180339,
+    "cosmos_chain_id": "qedem-testnet-1",
+    "chainlist_slip44": 1,
+    "rpc": [
+      "https://rpc.qedem.net"
+    ],
+    "cosmos_rpc": [
+      "https://rpc.qedem.net/comet"
+    ],
+    "rest": [
+      "https://rpc.qedem.net/rest"
+    ],
+    "grpc": [],
+    "explorer": "https://explorer.qedem.net",
+    "explorer_standard": "none",
+    "faucets": [
+      "https://faucet.qedem.net"
+    ],
+    "status": "active"
+  }
+}

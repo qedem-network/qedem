@@ -1,0 +1,139 @@
+diff --git a/evmd/app.go b/evmd/app.go
+index 747eb29..6c32511 100644
+--- a/evmd/app.go
++++ b/evmd/app.go
+@@ -8,6 +8,7 @@ import (
+ 	goruntime "runtime"
+ 
+ 	"github.com/ethereum/go-ethereum/common"
++	gethvm "github.com/ethereum/go-ethereum/core/vm"
+ 	"github.com/spf13/cast"
+ 
+ 	// Force-load the tracer engines to trigger registration due to Go-Ethereum v1.10.15 changes
+@@ -124,6 +125,11 @@ import (
+ 	"github.com/cosmos/cosmos-sdk/x/upgrade"
+ 	upgradekeeper "github.com/cosmos/cosmos-sdk/x/upgrade/keeper"
+ 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
++
++	// Ownership Network: constitution guard, fixed money schedule, post-quantum precompile
++	ownershipmldsa "github.com/cosmos/evm/evmd/ownership/precompiles/mldsa"
++	ownershipguard "github.com/cosmos/evm/evmd/ownership/x/guard"
++	"github.com/cosmos/evm/evmd/ownership/x/monetary"
+ )
+ 
+ func init() {
+@@ -165,6 +171,7 @@ type EVMD struct {
+ 	StakingKeeper         *stakingkeeper.Keeper
+ 	SlashingKeeper        slashingkeeper.Keeper
+ 	MintKeeper            mintkeeper.Keeper
++	MonetaryKeeper        monetary.Keeper
+ 	DistrKeeper           distrkeeper.Keeper
+ 	GovKeeper             govkeeper.Keeper
+ 	UpgradeKeeper         *upgradekeeper.Keeper
+@@ -230,9 +237,16 @@ func NewExampleApp(
+ 	bApp.SetInterfaceRegistry(interfaceRegistry)
+ 	bApp.SetTxEncoder(txConfig.TxEncoder())
+ 
++	// Ownership Network constitution: refuse every message that could freeze,
++	// seize or change the money rules — whoever sends it, including a passed
++	// governance proposal. Set before services are registered so that every
++	// handler is wrapped. There is no key or message that can remove it.
++	bApp.SetCircuitBreaker(ownershipguard.New())
++
+ 	keys := storetypes.NewKVStoreKeys(
+ 		authtypes.StoreKey, banktypes.StoreKey, stakingtypes.StoreKey,
+ 		minttypes.StoreKey, distrtypes.StoreKey, slashingtypes.StoreKey,
++		monetary.StoreKey,
+ 		govtypes.StoreKey, consensusparamtypes.StoreKey,
+ 		upgradetypes.StoreKey, feegrant.StoreKey, evidencetypes.StoreKey, authzkeeper.StoreKey,
+ 		// ibc keys
+@@ -325,6 +339,18 @@ func NewExampleApp(
+ 		app.BankKeeper,
+ 		authtypes.FeeCollectorName,
+ 		authAddr,
++		// Ownership Network: x/mint never creates coins (its percentage-based
++		// inflation is replaced by the fixed schedule in x/monetary).
++		mintkeeper.WithMintFn(monetary.DisabledMintFn),
++	)
++
++	// Ownership Network: the only source of new COIN — 1,000,000 COIN/year for
++	// 100 years, then nothing — plus the 50% fee burn.
++	app.MonetaryKeeper = monetary.NewKeeper(
++		runtime.NewKVStoreService(keys[monetary.StoreKey]),
++		app.AccountKeeper,
++		app.BankKeeper,
++		app.StakingKeeper,
+ 	)
+ 
+ 	app.DistrKeeper = distrkeeper.NewKeeper(
+@@ -454,7 +480,7 @@ func NewExampleApp(
+ 		evmChainID,
+ 		tracer,
+ 	).WithStaticPrecompiles(
+-		precompiletypes.DefaultStaticPrecompiles(
++		withOwnershipPrecompiles(precompiletypes.DefaultStaticPrecompiles(
+ 			*app.StakingKeeper,
+ 			app.DistrKeeper,
+ 			app.BankKeeper,
+@@ -465,7 +491,7 @@ func NewExampleApp(
+ 			app.GovKeeper,
+ 			app.SlashingKeeper,
+ 			appCodec,
+-		),
++		)),
+ 	)
+ 
+ 	// enable virtual fee collection
+@@ -550,6 +576,7 @@ func NewExampleApp(
+ 		feegrantmodule.NewAppModule(appCodec, app.AccountKeeper, app.BankKeeper, app.FeeGrantKeeper, app.interfaceRegistry),
+ 		gov.NewAppModule(appCodec, &app.GovKeeper, app.AccountKeeper, app.BankKeeper),
+ 		mint.NewAppModule(appCodec, app.MintKeeper, app.AccountKeeper, nil),
++		monetary.NewAppModule(app.MonetaryKeeper),
+ 		slashing.NewAppModule(appCodec, app.SlashingKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, app.interfaceRegistry),
+ 		distr.NewAppModule(appCodec, app.DistrKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper),
+ 		staking.NewAppModule(appCodec, app.StakingKeeper, app.AccountKeeper, app.BankKeeper),
+@@ -599,6 +626,8 @@ func NewExampleApp(
+ 	// NOTE: capability module's beginblocker must come before any modules using capabilities (e.g. IBC)
+ 	app.ModuleManager.SetOrderBeginBlockers(
+ 		minttypes.ModuleName,
++		// must run before distribution, which pays out the fee collector
++		monetary.ModuleName,
+ 
+ 		// IBC modules
+ 		ibcexported.ModuleName, ibctransfertypes.ModuleName,
+@@ -643,6 +672,7 @@ func NewExampleApp(
+ 		authtypes.ModuleName, banktypes.ModuleName,
+ 		distrtypes.ModuleName, stakingtypes.ModuleName, slashingtypes.ModuleName, govtypes.ModuleName,
+ 		minttypes.ModuleName,
++		monetary.ModuleName, // after bank + staking: checks genesis supply in the bond denom
+ 		ibcexported.ModuleName,
+ 
+ 		// Cosmos EVM modules
+@@ -1102,3 +1132,12 @@ func (app *EVMD) AutoCliOpts() autocli.AppOptions {
+ 		ConsensusAddressCodec: evmaddress.NewEvmCodec(sdk.GetConfig().GetBech32ConsensusAddrPrefix()),
+ 	}
+ }
++
++// withOwnershipPrecompiles adds Ownership Network's own precompiles:
++// 0x...0900 verifies ML-DSA-65 (post-quantum) signatures, so that funds can be
++// held in wallets that a quantum computer cannot unlock.
++func withOwnershipPrecompiles(p map[common.Address]gethvm.PrecompiledContract) map[common.Address]gethvm.PrecompiledContract {
++	mldsa := &ownershipmldsa.Precompile{}
++	p[mldsa.Address()] = mldsa
++	return p
++}
+diff --git a/evmd/config/permissions.go b/evmd/config/permissions.go
+index a36d2c4..3482cd8 100644
+--- a/evmd/config/permissions.go
++++ b/evmd/config/permissions.go
+@@ -64,6 +64,10 @@ var maccPerms = map[string][]string{
+ 	vmtypes.ModuleName:        {authtypes.Minter, authtypes.Burner},
+ 	feemarkettypes.ModuleName: nil,
+ 	erc20types.ModuleName:     {authtypes.Minter, authtypes.Burner},
++
++	// Ownership Network x/monetary: the only module that issues COIN, and the
++	// one that burns the protocol share of fees.
++	"monetary": {authtypes.Minter, authtypes.Burner},
+ }
+ 
+ // GetMaccPerms returns a copy of the module account permissions
