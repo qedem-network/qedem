@@ -82,7 +82,7 @@ curl -sf https://rpc.qedem.net/comet/genesis \
   | python3 -c "import json,sys; json.dump(json.load(sys.stdin)['result']['genesis'], open(sys.argv[1], 'w'))" \
     $QHOME/config/genesis.json
 ownershipd-pq genesis validate-genesis --home $QHOME
-grep -o '"chain_id":"[^"]*"' $QHOME/config/genesis.json      # must print qedem-testnet-1
+grep -o '"chain_id": *"[^"]*"' $QHOME/config/genesis.json      # must print qedem-testnet-1
 ```
 Use `python3` as shown, not `jq`: `jq` 1.6 can round very large numbers.
 
@@ -148,7 +148,8 @@ Wait until the node has caught up:
 ```bash
 curl -s localhost:26657/status | jq '.result.sync_info | {latest_block_height, catching_up}'
 ```
-Go on only when `catching_up` is `false`. The testnet is young, so this takes minutes.
+Go on only when `catching_up` is `false` **and** `latest_block_height` matches https://explorer.qedem.net.
+`catching_up` turns `false` right after the snapshot, up to 1,000 blocks early. The whole sync takes minutes.
 
 ## 6. Create your account and get testnet QDM (as `qedem`)
 ```bash
