@@ -1,0 +1,39 @@
+name: publish-release
+
+# Republishes an existing release under the github-actions account, with the same files and text.
+# The old release is removed only after the copy is complete and every checksum matches.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the existing release"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Republish
+        run: |
+          set -euo pipefail
+          api="repos/$GH_REPO/releases"
+          digests() { gh api "$api/$1" | jq -r '.assets[] | "\(.name) \(.digest)"' | sort; }
+          old=$(gh api "$api/tags/$TAG" --jq .id)
+          title=$(gh api "$api/$old" --jq .name)
+          gh api "$api/$old" --jq .body > notes.md
+          gh release download "$TAG" --dir files
+          (cd files && sha256sum -c SHA256SUMS --ignore-missing)
+          gh release create "$TAG" --verify-tag --draft --title "$title" --notes-file notes.md files/*
+          new=$(gh api "$api" | jq -r --arg t "$TAG" '[.[] | select(.draft and .tag_name == $t)][0].id')
+          digests "$old" > old.txt; digests "$new" > new.txt
+          test -s old.txt && diff old.txt new.txt
+          gh api -X DELETE "$api/$old"
+          gh api -X PATCH "$api/$new" -F draft=false --jq '"published by \(.author.login)"'
