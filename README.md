@@ -49,15 +49,14 @@ not depend on any third-party code. `go test ./...` inside `protocol/` checks th
 
 ## What the testnet runs
 
-The tag **`testnet-1`** is the code the live testnet runs. There, every proposal that changes the
-parameters of the fee market, blocks or slashing is refused.
+The tag **`testnet-2`** is the code of the live testnet from the upgrade `qedem-2`, planned for 27 December 2026,
+about 08:00 UTC. It is built on Cosmos EVM v0.8.0. Until that block the testnet runs the tag `testnet-1`.
 
-`main` is newer. It adds three *dials* that a passed vote may move, only in one direction, by a bounded
-step and inside fixed limits: the fee floor (down), the block gas limit (up, at most 100M) and the
-downtime penalty (milder). See `protocol/constitution/dials.go`. The dials are not on the testnet yet.
+With `testnet-2`, a passed vote may move three *dials*, only in one direction, by a bounded step and inside
+fixed limits: the fee floor (down), the block gas limit (up, at most 100M) and the downtime penalty (milder).
+See `protocol/constitution/dials.go`. Every other change of the fee market, block or slashing parameters is refused.
 
-Validators: use the release binary or build the tag. A node built from `main` follows different rules
-and can fall out of consensus.
+Validators: use the release binary or build the tag.
 
 ## Build and run a local network
 

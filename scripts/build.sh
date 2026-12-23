@@ -17,8 +17,7 @@
 #   TRACK=pq ./scripts/build.sh     build bin/ownershipd-pq on Cosmos EVM's
 #                                   SDK v0.55 / CometBFT v0.40 line, where
 #                                   validators can sign blocks with ML-DSA-65
-#                                   (post-quantum) keys. Upstream has not
-#                                   released this line yet: a pinned commit.
+#                                   (post-quantum) keys.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,8 +26,9 @@ TRACK="${TRACK:-stable}"
 case "$TRACK" in
   stable) # latest Cosmos EVM release: SDK v0.54, CometBFT v0.39
     UPSTREAM_REF="v0.7.4"; UPSTREAM_COMMIT="ba66d3106a52f84b1c1ede8d9683c2df98d742ef"; BIN_NAME="ownershipd" ;;
-  pq)     # branch chore/sdk-v0.55 (upcoming v0.8.0): SDK v0.55, CometBFT v0.40, ML-DSA-65 validators
-    UPSTREAM_REF="chore/sdk-v0.55"; UPSTREAM_COMMIT="115bbedf841748569782962db74414ac969b7d2a"; BIN_NAME="ownershipd-pq" ;;
+  pq)     # v0.8.0 (2026-12-15): SDK v0.55.2, CometBFT v0.40.1, ML-DSA-65 validators. The testnet's first binary was
+          # built from commit 115bbedf (2026-11-13), before v0.8.0 existed; the plan qedem-2 moves the chain here.
+    UPSTREAM_REF="v0.8.0"; UPSTREAM_COMMIT="1c66b7619e68d300c69127c7db9697f4ace9eee9"; BIN_NAME="ownershipd-pq" ;;
   *) echo "unknown TRACK=$TRACK (stable|pq)" >&2; exit 1 ;;
 esac
 BUILD_DIR="${BUILD_DIR:-$ROOT/.build}"   # where upstream is cloned and compiled
@@ -44,7 +44,7 @@ command -v git >/dev/null || die "git is not installed"
 command -v go  >/dev/null || die "Go is not installed (https://go.dev/dl/, version 1.25 or newer)"
 # The Go version the released testnet binary was built with; Go downloads it if needed. A newer
 # Go builds too, but bytedance/sonic v1.15 does not support 1.27 and then prints a warning on every command.
-export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.26.10}"
+if [[ "$TRACK" == pq ]]; then export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.26.12}"; else export GOTOOLCHAIN="${GOTOOLCHAIN:-go1.26.10}"; fi
 
 log "1/4  Upstream Cosmos EVM $UPSTREAM_REF ($TRACK track)"
 if [[ ! -d "$SRC/.git" ]]; then
@@ -82,6 +82,7 @@ log "4/4  Test and build"
 # Post-quantum signatures (ML-DSA-65, FIPS 204) for the 0x...0900 precompile
 (cd "$SRC/evmd" && go get github.com/cloudflare/circl@v1.6.5)
 (cd "$SRC/evmd" && go test -mod=mod -count=1 ./ownership/...)
+if [[ "$TRACK" == pq ]]; then (cd "$SRC" && go test -mod=mod -tags=test -count=1 ./mempool -run 'FallingBehind|CloseWhileBehind'); fi
 (cd "$SRC/evmd" && go build -mod=mod -o "$BIN_DIR/$BIN_NAME" ./cmd/evmd)
 "$BIN_DIR/$BIN_NAME" version --long 2>/dev/null | head -5 || true
 log "Built $BIN_DIR/$BIN_NAME"

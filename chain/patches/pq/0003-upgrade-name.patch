@@ -1,0 +1,23 @@
+diff --git a/evmd/upgrades.go b/evmd/upgrades.go
+index 3379a6d..1c9225b 100644
+--- a/evmd/upgrades.go
++++ b/evmd/upgrades.go
+@@ -9,13 +9,11 @@ import (
+ 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
+ )
+ 
+-// UpgradeName defines the on-chain upgrade name for the sample EVMD upgrade
+-// from v0.7.0 to v0.8.0.
+-//
+-// NOTE: This upgrade defines a reference implementation of what an upgrade
+-// could look like when an application is migrating from EVMD version
+-// v0.7.x to v0.8.0.
+-const UpgradeName = "v0.7.0-to-v0.8.0"
++// UpgradeName is the on-chain plan that moves Qedem from the first testnet
++// binary (a pre-release Cosmos EVM commit) to Cosmos EVM v0.8.0. The chain stops
++// at the plan's height until this binary takes over; before that height this
++// binary refuses to run, so nobody can switch too early or too late.
++const UpgradeName = "qedem-2"
+ 
+ func (app EVMD) RegisterUpgradeHandlers() {
+ 	app.UpgradeKeeper.SetUpgradeHandler(

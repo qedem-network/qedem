@@ -1,0 +1,180 @@
+diff --git a/mempool/event_bus_test.go b/mempool/event_bus_test.go
+new file mode 100644
+index 0000000..531bd8d
+--- /dev/null
++++ b/mempool/event_bus_test.go
+@@ -0,0 +1,65 @@
++package mempool_test
++
++import (
++	"testing"
++	"time"
++
++	"github.com/ethereum/go-ethereum/core"
++	"github.com/stretchr/testify/require"
++
++	cmttypes "github.com/cometbft/cometbft/types"
++)
++
++// TestMempoolKeepsFollowingBlocksAfterFallingBehind blocks the mempool's block
++// listener until CometBFT cancels its subscription (out of capacity), and checks
++// that the mempool still hears about the blocks that come later.
++func TestMempoolKeepsFollowingBlocksAfterFallingBehind(t *testing.T) {
++	mp, deps := setupMempool(t, 1, 1000)
++
++	// the listener cannot finish a notification until the test reads from heads
++	heads := make(chan core.ChainHeadEvent)
++	sub := mp.GetBlockchain().SubscribeChainHeadEvent(heads)
++	defer sub.Unsubscribe()
++
++	publish := func() {
++		t.Helper()
++		require.NoError(t, deps.eventBus.PublishEventNewBlockHeader(cmttypes.EventDataNewBlockHeader{}))
++	}
++	drain := func() (n int) {
++		for {
++			select {
++			case <-heads:
++				n++
++			case <-time.After(300 * time.Millisecond):
++				return n
++			}
++		}
++	}
++
++	for round := 0; round < 3; round++ {
++		for i := 0; i < 5; i++ { // one is handled, one waits in the buffer, the rest overflow it
++			publish()
++			time.Sleep(10 * time.Millisecond)
++		}
++		require.Positive(t, drain())
++
++		for i := 0; i < 3; i++ {
++			publish()
++			select {
++			case <-heads:
++			case <-time.After(3 * time.Second):
++				t.Fatalf("round %d: the mempool stopped following new blocks", round)
++			}
++		}
++	}
++}
++
++// TestMempoolCloseWhileBehind floods the listener so that its subscription is
++// being canceled and renewed while the setup's cleanup closes the mempool: Close
++// must return without an error (a deadlock shows as a test timeout).
++func TestMempoolCloseWhileBehind(t *testing.T) {
++	_, deps := setupMempool(t, 1, 1000)
++	for i := 0; i < 200; i++ {
++		require.NoError(t, deps.eventBus.PublishEventNewBlockHeader(cmttypes.EventDataNewBlockHeader{}))
++	}
++}
+diff --git a/mempool/mempool.go b/mempool/mempool.go
+index d5de6c6..0394e26 100644
+--- a/mempool/mempool.go
++++ b/mempool/mempool.go
+@@ -14,6 +14,7 @@ import (
+ 	"go.opentelemetry.io/otel"
+ 	"go.opentelemetry.io/otel/metric"
+ 
++	cmtpubsub "github.com/cometbft/cometbft/libs/pubsub"
+ 	cmttypes "github.com/cometbft/cometbft/types"
+ 
+ 	"github.com/cosmos/evm/mempool/internal/heightsync"
+@@ -129,6 +130,8 @@ type Mempool struct {
+ 
+ 	eventBus   *cmttypes.EventBus
+ 	eventBusWG sync.WaitGroup // tracks the SetEventBus listener goroutine
++	// eventBusStop ends the SetEventBus listener goroutine
++	eventBusStop context.CancelFunc
+ 
+ 	/** Transaction Reaping **/
+ 	reapList *reaplist.ReapList
+@@ -532,25 +535,63 @@ func (m *Mempool) shouldRemoveFromEVMPool(hash common.Hash, reason sdkmempool.Re
+ // SetEventBus sets CometBFT event bus to listen for new block header event.
+ func (m *Mempool) SetEventBus(eventBus *cmttypes.EventBus) {
+ 	if m.HasEventBus() {
+-		m.eventBus.Unsubscribe(context.Background(), SubscriberName, stream.NewBlockHeaderEvents) //nolint: errcheck
++		m.stopListening() //nolint: errcheck
+ 	}
+-	m.eventBus = eventBus
+-	sub, err := eventBus.Subscribe(context.Background(), SubscriberName, stream.NewBlockHeaderEvents)
++	ctx, stop := context.WithCancel(context.Background())
++	sub, err := eventBus.Subscribe(ctx, SubscriberName, stream.NewBlockHeaderEvents)
+ 	if err != nil {
++		stop()
+ 		panic(err)
+ 	}
+-	m.eventBusWG.Go(func() {
+-		for {
+-			select {
+-			case <-sub.Out():
+-				m.NotifyNewBlock()
+-			case <-sub.Canceled():
+-				// Unsubscribe/Close cancels the subscription; Out() is never
+-				// closed by CometBFT, so exit on cancellation to avoid leaking.
++	m.eventBus, m.eventBusStop = eventBus, stop
++	m.eventBusWG.Go(func() { m.listenForBlocks(ctx, eventBus, sub) })
++}
++
++// listenForBlocks calls NotifyNewBlock for new block header events until ctx is
++// done or the event bus stops.
++//
++// CometBFT cancels a subscription for good when an event arrives while its
++// buffer (one event) is still full, e.g. while a node catches up on blocks
++// faster than the mempool can reset. Giving up there would leave the mempool on
++// the state of that block forever: once that state is pruned, every tx is
++// rejected. So subscribe again. The events lost in between do not matter, since
++// NotifyNewBlock always moves the mempool to the latest state.
++func (m *Mempool) listenForBlocks(ctx context.Context, eventBus *cmttypes.EventBus, sub cmttypes.Subscription) {
++	for {
++		select {
++		case <-ctx.Done():
++			return
++		case <-sub.Out():
++			m.NotifyNewBlock()
++		case <-sub.Canceled():
++			if ctx.Err() != nil || !errors.Is(sub.Err(), cmtpubsub.ErrOutOfCapacity) {
++				return
++			}
++			m.logger.Warn("mempool fell behind on new block events, subscribing again")
++			// the event bus still lists the canceled subscription and refuses a
++			// second one until it is removed
++			_ = eventBus.Unsubscribe(ctx, SubscriberName, stream.NewBlockHeaderEvents)
++			var err error
++			if sub, err = eventBus.Subscribe(ctx, SubscriberName, stream.NewBlockHeaderEvents); err != nil {
++				if ctx.Err() == nil {
++					m.logger.Error("mempool no longer follows new blocks", "err", err)
++				}
+ 				return
+ 			}
++			m.NotifyNewBlock()
+ 		}
+-	})
++	}
++}
++
++// stopListening ends the listener goroutine and removes its subscription.
++func (m *Mempool) stopListening() error {
++	m.eventBusStop()
++	m.eventBusWG.Wait()
++	err := m.eventBus.Unsubscribe(context.Background(), SubscriberName, stream.NewBlockHeaderEvents)
++	if errors.Is(err, cmtpubsub.ErrSubscriptionNotFound) {
++		return nil
++	}
++	return err
+ }
+ 
+ // NotifyNewBlock manually notifies that there has been a new block produced
+@@ -568,10 +609,9 @@ func (m *Mempool) HasEventBus() bool {
+ func (m *Mempool) Close() error {
+ 	var errs []error
+ 	if m.eventBus != nil {
+-		if err := m.eventBus.Unsubscribe(context.Background(), SubscriberName, stream.NewBlockHeaderEvents); err != nil {
++		if err := m.stopListening(); err != nil {
+ 			errs = append(errs, fmt.Errorf("failed to unsubscribe from event bus: %w", err))
+ 		}
+-		m.eventBusWG.Wait()
+ 	}
+ 
+ 	if err := m.recheckCosmosPool.Close(); err != nil {
