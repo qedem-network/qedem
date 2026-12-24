@@ -135,6 +135,7 @@ After=network-online.target
 
 [Service]
 User=qedem
+WorkingDirectory=/home/qedem
 ExecStart=/usr/local/bin/ownershipd-pq start --home /home/qedem/.qedem --chain-id qedem-testnet-1 --minimum-gas-prices=0aqdm --evm.min-tip=0
 Restart=on-failure
 RestartSec=5
