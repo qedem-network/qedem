@@ -1,0 +1,767 @@
+{
+  "app_name": "\u003cappd\u003e",
+  "app_version": "",
+  "genesis_time": "2026-12-25T08:26:26.026107398Z",
+  "chain_id": "ownership-devnet-1",
+  "initial_height": 1,
+  "app_hash": null,
+  "app_state": {
+    "07-tendermint": null,
+    "auth": {
+      "params": {
+        "max_memo_characters": "256",
+        "tx_sig_limit": "7",
+        "tx_size_cost_per_byte": "10",
+        "sig_verify_cost_ed25519": "590",
+        "sig_verify_cost_secp256k1": "1000",
+        "sig_verify_cost_mldsa65": "750"
+      },
+      "accounts": [
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1huqyawdlztagec36efrjggjrw6hw00z6q8vmd8",
+          "pub_key": null,
+          "account_number": "0",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos19lkqrk0gv59fxe0aef4mfwkx45uqmlskke5cyc",
+          "pub_key": null,
+          "account_number": "1",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1x9k73vu5vga0pdvzw2qyqauy4wtwcy6u8ruygh",
+          "pub_key": null,
+          "account_number": "2",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1mduxkcsufc3nrsdyk3h8ts89gnazxmhl7e3u42",
+          "pub_key": null,
+          "account_number": "3",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1cml96vmptgw99syqrrz8az79xer2pcgp95srxm",
+          "pub_key": null,
+          "account_number": "4",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1jcltmuhplrdcwp7stlr4hlhlhgd4htqhnu0t2g",
+          "pub_key": null,
+          "account_number": "5",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1gzsvk8rruqn2sx64acfsskrwy8hvrmafzhvvr0",
+          "pub_key": null,
+          "account_number": "6",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1fx944mzagwdhx0wz7k9tfztc8g3lkfk6pzezqh",
+          "pub_key": null,
+          "account_number": "7",
+          "sequence": "0"
+        },
+        {
+          "@type": "/cosmos.auth.v1beta1.BaseAccount",
+          "address": "cosmos1x4pnxnce7nkycjz8aspage8exfxmwxt4n4ly34",
+          "pub_key": null,
+          "account_number": "8",
+          "sequence": "0"
+        }
+      ]
+    },
+    "authz": {
+      "authorization": []
+    },
+    "bank": {
+      "params": {
+        "send_enabled": [],
+        "default_send_enabled": true
+      },
+      "balances": [
+        {
+          "address": "cosmos19lkqrk0gv59fxe0aef4mfwkx45uqmlskke5cyc",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "1000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1x9k73vu5vga0pdvzw2qyqauy4wtwcy6u8ruygh",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "1000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1x4pnxnce7nkycjz8aspage8exfxmwxt4n4ly34",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "85960000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1gzsvk8rruqn2sx64acfsskrwy8hvrmafzhvvr0",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "10000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1fx944mzagwdhx0wz7k9tfztc8g3lkfk6pzezqh",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "10000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1jcltmuhplrdcwp7stlr4hlhlhgd4htqhnu0t2g",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "10000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1huqyawdlztagec36efrjggjrw6hw00z6q8vmd8",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "1000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1cml96vmptgw99syqrrz8az79xer2pcgp95srxm",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "10000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos1mduxkcsufc3nrsdyk3h8ts89gnazxmhl7e3u42",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "1000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "address": "cosmos158r4scgvqzrgtc8cz6f076x37meg5thcudzluy",
+          "coins": [
+            {
+              "denom": "aqdm",
+              "amount": "10000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "supply": [
+        {
+          "denom": "aqdm",
+          "amount": "100000000000000000000000000"
+        }
+      ],
+      "denom_metadata": [
+        {
+          "description": "QDM - the native coin of Qedem",
+          "denom_units": [
+            {
+              "denom": "aqdm",
+              "exponent": 0,
+              "aliases": [
+                "attoqdm"
+              ]
+            },
+            {
+              "denom": "qdm",
+              "exponent": 18,
+              "aliases": []
+            }
+          ],
+          "base": "aqdm",
+          "display": "qdm",
+          "name": "Qedem",
+          "symbol": "QDM",
+          "uri": "",
+          "uri_hash": ""
+        }
+      ],
+      "send_enabled": []
+    },
+    "consensus": null,
+    "distribution": {
+      "params": {
+        "community_tax": "0.050000000000000000",
+        "base_proposer_reward": "0.000000000000000000",
+        "bonus_proposer_reward": "0.000000000000000000",
+        "withdraw_addr_enabled": true
+      },
+      "fee_pool": {
+        "community_pool": []
+      },
+      "delegator_withdraw_infos": [],
+      "previous_proposer": "",
+      "outstanding_rewards": [],
+      "validator_accumulated_commissions": [],
+      "validator_historical_rewards": [],
+      "validator_current_rewards": [],
+      "delegator_starting_infos": [],
+      "validator_slash_events": []
+    },
+    "erc20": {
+      "params": {
+        "enable_erc20": true,
+        "permissionless_registration": true
+      },
+      "token_pairs": [
+        {
+          "contract_owner": 1,
+          "erc20_address": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+          "denom": "aqdm",
+          "enabled": true
+        }
+      ],
+      "allowances": [],
+      "native_precompiles": [
+        "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE"
+      ],
+      "dynamic_precompiles": []
+    },
+    "evidence": {
+      "evidence": []
+    },
+    "evm": {
+      "accounts": [],
+      "params": {
+        "evm_denom": "aqdm",
+        "extra_eips": [],
+        "evm_channels": [],
+        "access_control": {
+          "create": {
+            "access_type": "ACCESS_TYPE_PERMISSIONLESS",
+            "access_control_list": []
+          },
+          "call": {
+            "access_type": "ACCESS_TYPE_PERMISSIONLESS",
+            "access_control_list": []
+          }
+        },
+        "active_static_precompiles": [
+          "0x0000000000000000000000000000000000000100",
+          "0x0000000000000000000000000000000000000400",
+          "0x0000000000000000000000000000000000000800",
+          "0x0000000000000000000000000000000000000801",
+          "0x0000000000000000000000000000000000000802",
+          "0x0000000000000000000000000000000000000803",
+          "0x0000000000000000000000000000000000000804",
+          "0x0000000000000000000000000000000000000805",
+          "0x0000000000000000000000000000000000000806",
+          "0x0000000000000000000000000000000000000807",
+          "0x0000000000000000000000000000000000000900"
+        ],
+        "history_serve_window": "8192",
+        "extended_denom_options": {
+          "extended_denom": "stake"
+        }
+      },
+      "preinstalls": []
+    },
+    "feegrant": {
+      "allowances": []
+    },
+    "feemarket": {
+      "params": {
+        "no_base_fee": false,
+        "base_fee_change_denominator": 8,
+        "elasticity_multiplier": 2,
+        "enable_height": "0",
+        "base_fee": "10000000000.000000000000000000",
+        "min_gas_price": "10000000000.000000000000000000",
+        "min_gas_multiplier": "0.500000000000000000"
+      },
+      "block_gas": "0"
+    },
+    "genutil": {
+      "gen_txs": [
+        {
+          "body": {
+            "messages": [
+              {
+                "@type": "/cosmos.staking.v1beta1.MsgCreateValidator",
+                "description": {
+                  "moniker": "val0",
+                  "identity": "",
+                  "website": "",
+                  "security_contact": "",
+                  "details": ""
+                },
+                "commission": {
+                  "rate": "0.100000000000000000",
+                  "max_rate": "0.200000000000000000",
+                  "max_change_rate": "0.010000000000000000"
+                },
+                "min_self_delegation": "1",
+                "delegator_address": "",
+                "validator_address": "cosmosvaloper1huqyawdlztagec36efrjggjrw6hw00z69ncwp5",
+                "pubkey": {
+                  "@type": "/cosmos.crypto.mldsa65.PubKey",
+                  "key": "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"
+                },
+                "value": {
+                  "denom": "aqdm",
+                  "amount": "500000000000000000000000"
+                }
+              }
+            ],
+            "memo": "12927e00e95008a203aac24d7cdff47e742a3545@127.0.0.1:26656",
+            "timeout_height": "0",
+            "unordered": false,
+            "timeout_timestamp": null,
+            "extension_options": [],
+            "non_critical_extension_options": []
+          },
+          "auth_info": {
+            "signer_infos": [
+              {
+                "public_key": {
+                  "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+                  "key": "AlN6f96u3fYMC6MlGV8++l8ppO6l988hU4OofxWwt5HA"
+                },
+                "mode_info": {
+                  "single": {
+                    "mode": "SIGN_MODE_DIRECT"
+                  }
+                },
+                "sequence": "0"
+              }
+            ],
+            "fee": {
+              "amount": [
+                {
+                  "denom": "aqdm",
+                  "amount": "2000000000000000"
+                }
+              ],
+              "gas_limit": "200000",
+              "payer": "",
+              "granter": ""
+            },
+            "tip": null
+          },
+          "signatures": [
+            "X0HuhNyPMitlFi2FE1cWuiUBQSGnwIFhcfpuDYz67As5sGPnAEZfouXhrTHP9hcd8KtTQ2q322XSFHtfmrV9sgA="
+          ]
+        },
+        {
+          "body": {
+            "messages": [
+              {
+                "@type": "/cosmos.staking.v1beta1.MsgCreateValidator",
+                "description": {
+                  "moniker": "val2",
+                  "identity": "",
+                  "website": "",
+                  "security_contact": "",
+                  "details": ""
+                },
+                "commission": {
+                  "rate": "0.100000000000000000",
+                  "max_rate": "0.200000000000000000",
+                  "max_change_rate": "0.010000000000000000"
+                },
+                "min_self_delegation": "1",
+                "delegator_address": "",
+                "validator_address": "cosmosvaloper1x9k73vu5vga0pdvzw2qyqauy4wtwcy6uzhg3yy",
+                "pubkey": {
+                  "@type": "/cosmos.crypto.mldsa65.PubKey",
+                  "key": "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"
+                },
+                "value": {
+                  "denom": "aqdm",
+                  "amount": "500000000000000000000000"
+                }
+              }
+            ],
+            "memo": "a79c48a869b19749a3614aa03d27d67d974fedb3@127.0.0.1:26676",
+            "timeout_height": "0",
+            "unordered": false,
+            "timeout_timestamp": null,
+            "extension_options": [],
+            "non_critical_extension_options": []
+          },
+          "auth_info": {
+            "signer_infos": [
+              {
+                "public_key": {
+                  "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+                  "key": "AuoIlpIRXSMZs7tEm4QrNXOwXHM8jF6SpbLDsFg7RlYH"
+                },
+                "mode_info": {
+                  "single": {
+                    "mode": "SIGN_MODE_DIRECT"
+                  }
+                },
+                "sequence": "0"
+              }
+            ],
+            "fee": {
+              "amount": [
+                {
+                  "denom": "aqdm",
+                  "amount": "2000000000000000"
+                }
+              ],
+              "gas_limit": "200000",
+              "payer": "",
+              "granter": ""
+            },
+            "tip": null
+          },
+          "signatures": [
+            "7kLnfmJLjZBGJe6TPMWH5a4Pvdqnv62hk8faxHvWRwo4CpRB39A5GswKkpz8OxqaVrkCJ2yBdbGII5TMOM0e+wA="
+          ]
+        },
+        {
+          "body": {
+            "messages": [
+              {
+                "@type": "/cosmos.staking.v1beta1.MsgCreateValidator",
+                "description": {
+                  "moniker": "val1",
+                  "identity": "",
+                  "website": "",
+                  "security_contact": "",
+                  "details": ""
+                },
+                "commission": {
+                  "rate": "0.100000000000000000",
+                  "max_rate": "0.200000000000000000",
+                  "max_change_rate": "0.010000000000000000"
+                },
+                "min_self_delegation": "1",
+                "delegator_address": "",
+                "validator_address": "cosmosvaloper19lkqrk0gv59fxe0aef4mfwkx45uqmlskndqdgt",
+                "pubkey": {
+                  "@type": "/cosmos.crypto.mldsa65.PubKey",
+                  "key": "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"
+                },
+                "value": {
+                  "denom": "aqdm",
+                  "amount": "500000000000000000000000"
+                }
+              }
+            ],
+            "memo": "baeaaf9ed5a4272536ba43fa27e59a9c4718be3e@127.0.0.1:26666",
+            "timeout_height": "0",
+            "unordered": false,
+            "timeout_timestamp": null,
+            "extension_options": [],
+            "non_critical_extension_options": []
+          },
+          "auth_info": {
+            "signer_infos": [
+              {
+                "public_key": {
+                  "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+                  "key": "AlEee/bBQ+5MjnKKuw8JRc8l+ubxrd80xYZkkhpHD5LF"
+                },
+                "mode_info": {
+                  "single": {
+                    "mode": "SIGN_MODE_DIRECT"
+                  }
+                },
+                "sequence": "0"
+              }
+            ],
+            "fee": {
+              "amount": [
+                {
+                  "denom": "aqdm",
+                  "amount": "2000000000000000"
+                }
+              ],
+              "gas_limit": "200000",
+              "payer": "",
+              "granter": ""
+            },
+            "tip": null
+          },
+          "signatures": [
+            "0NVa80ujjddwYmULzUzW1fl50ZcfjgIRl+uV0+nzFUICl/Y58f/3Ltr7VrGMWyJCZWaZxt8MGtUeOXdG+bywKwE="
+          ]
+        },
+        {
+          "body": {
+            "messages": [
+              {
+                "@type": "/cosmos.staking.v1beta1.MsgCreateValidator",
+                "description": {
+                  "moniker": "val3",
+                  "identity": "",
+                  "website": "",
+                  "security_contact": "",
+                  "details": ""
+                },
+                "commission": {
+                  "rate": "0.100000000000000000",
+                  "max_rate": "0.200000000000000000",
+                  "max_change_rate": "0.010000000000000000"
+                },
+                "min_self_delegation": "1",
+                "delegator_address": "",
+                "validator_address": "cosmosvaloper1mduxkcsufc3nrsdyk3h8ts89gnazxmhlmd9fee",
+                "pubkey": {
+                  "@type": "/cosmos.crypto.mldsa65.PubKey",
+                  "key": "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"
+                },
+                "value": {
+                  "denom": "aqdm",
+                  "amount": "500000000000000000000000"
+                }
+              }
+            ],
+            "memo": "deee1b28f55ec17866f65945dcae450865e7c663@127.0.0.1:26686",
+            "timeout_height": "0",
+            "unordered": false,
+            "timeout_timestamp": null,
+            "extension_options": [],
+            "non_critical_extension_options": []
+          },
+          "auth_info": {
+            "signer_infos": [
+              {
+                "public_key": {
+                  "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+                  "key": "A5rByKAvrba+XiRPkSApKbN0eHKcKYdH54sIgnffeBYb"
+                },
+                "mode_info": {
+                  "single": {
+                    "mode": "SIGN_MODE_DIRECT"
+                  }
+                },
+                "sequence": "0"
+              }
+            ],
+            "fee": {
+              "amount": [
+                {
+                  "denom": "aqdm",
+                  "amount": "2000000000000000"
+                }
+              ],
+              "gas_limit": "200000",
+              "payer": "",
+              "granter": ""
+            },
+            "tip": null
+          },
+          "signatures": [
+            "wZfhvEFbAF4mtY+Y7Vj0H7jrN4UpNfRPmJ6m+Cxyt4VsbuIR45zAohN9DtC/3ksvY1W7jcZvKQdQCAV0zNUxOwE="
+          ]
+        }
+      ]
+    },
+    "gov": {
+      "starting_proposal_id": "1",
+      "deposits": [],
+      "votes": [],
+      "proposals": [],
+      "deposit_params": null,
+      "voting_params": null,
+      "tally_params": null,
+      "params": {
+        "min_deposit": [
+          {
+            "denom": "aqdm",
+            "amount": "10000000"
+          }
+        ],
+        "max_deposit_period": "20s",
+        "voting_period": "20s",
+        "quorum": "0.334000000000000000",
+        "threshold": "0.500000000000000000",
+        "veto_threshold": "0.334000000000000000",
+        "min_initial_deposit_ratio": "0.000000000000000000",
+        "proposal_cancel_ratio": "0.500000000000000000",
+        "proposal_cancel_dest": "",
+        "expedited_voting_period": "10s",
+        "expedited_threshold": "0.667000000000000000",
+        "expedited_min_deposit": [
+          {
+            "denom": "aqdm",
+            "amount": "50000000"
+          }
+        ],
+        "burn_vote_quorum": false,
+        "burn_proposal_deposit_prevote": false,
+        "burn_vote_veto": true,
+        "min_deposit_ratio": "0.010000000000000000"
+      },
+      "constitution": ""
+    },
+    "ibc": {
+      "client_genesis": {
+        "clients": [],
+        "clients_consensus": [],
+        "clients_metadata": [],
+        "params": {
+          "allowed_clients": [
+            "*"
+          ]
+        },
+        "create_localhost": false,
+        "next_client_sequence": "0"
+      },
+      "connection_genesis": {
+        "connections": [],
+        "client_connection_paths": [],
+        "next_connection_sequence": "0",
+        "params": {
+          "max_expected_time_per_block": "30000000000"
+        }
+      },
+      "channel_genesis": {
+        "channels": [],
+        "acknowledgements": [],
+        "commitments": [],
+        "receipts": [],
+        "send_sequences": [],
+        "recv_sequences": [],
+        "ack_sequences": [],
+        "next_channel_sequence": "0"
+      },
+      "client_v2_genesis": {
+        "counterparty_infos": []
+      },
+      "channel_v2_genesis": {
+        "acknowledgements": [],
+        "commitments": [],
+        "receipts": [],
+        "async_packets": [],
+        "send_sequences": []
+      }
+    },
+    "mint": {
+      "minter": {
+        "inflation": "0.000000000000000000",
+        "annual_provisions": "0.000000000000000000"
+      },
+      "params": {
+        "mint_denom": "aqdm",
+        "inflation_rate_change": "0.000000000000000000",
+        "inflation_max": "0.000000000000000000",
+        "inflation_min": "0.000000000000000000",
+        "goal_bonded": "0.670000000000000000",
+        "blocks_per_year": "6311520",
+        "max_supply": "0"
+      }
+    },
+    "monetary": {
+      "start_time": "",
+      "total_issued": "0",
+      "total_burned": "0",
+      "enforce_genesis_supply": true,
+      "security_fund": "10000000000000000000000000",
+      "security_fund_released": "0"
+    },
+    "slashing": {
+      "params": {
+        "signed_blocks_window": "100",
+        "min_signed_per_window": "0.500000000000000000",
+        "downtime_jail_duration": "600s",
+        "slash_fraction_double_sign": "0.050000000000000000",
+        "slash_fraction_downtime": "0.010000000000000000"
+      },
+      "signing_infos": [],
+      "missed_blocks": []
+    },
+    "staking": {
+      "params": {
+        "unbonding_time": "1814400s",
+        "max_validators": 100,
+        "max_entries": 7,
+        "historical_entries": 10000,
+        "bond_denom": "aqdm",
+        "min_commission_rate": "0.000000000000000000",
+        "key_rotation_fee": {
+          "denom": "aqdm",
+          "amount": "1000000"
+        }
+      },
+      "last_total_power": "0",
+      "last_validator_powers": [],
+      "validators": [],
+      "delegations": [],
+      "unbonding_delegations": [],
+      "redelegations": [],
+      "exported": false,
+      "consensus_key_rotation_history": [],
+      "pending_consensus_key_rotations": []
+    },
+    "transfer": {
+      "port_id": "transfer",
+      "denoms": [],
+      "params": {
+        "send_enabled": true,
+        "receive_enabled": true
+      },
+      "total_escrowed": []
+    },
+    "upgrade": {},
+    "vesting": {}
+  },
+  "consensus": {
+    "params": {
+      "block": {
+        "max_bytes": "55600190",
+        "max_gas": "10000000"
+      },
+      "evidence": {
+        "max_age_num_blocks": "100000",
+        "max_age_duration": "172800000000000",
+        "max_bytes": "1048576"
+      },
+      "validator": {
+        "pub_key_types": [
+          "ml_dsa_65"
+        ]
+      },
+      "version": {
+        "app": "0"
+      },
+      "abci": {
+        "vote_extensions_enable_height": "0"
+      },
+      "authority": {
+        "authority": ""
+      }
+    }
+  }
+}
