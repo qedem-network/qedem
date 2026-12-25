@@ -1,0 +1,100 @@
+✅ Done.
+ℹ️  NEXT_PUBLIC_MULTICHAIN_AGGREGATOR_API_HOST is not set, skipping multichain config generation
+
+(node:162) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///app/deploy/tools/multichain-config-generator/dist/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+yarn run v1.22.22
+warning ../../../package.json: No license field
+$ /app/deploy/tools/sitemap-generator/node_modules/.bin/next-sitemap
+✨ [next-sitemap] Loading next-sitemap config: file:///app/deploy/tools/sitemap-generator/next-sitemap.config.js
+🌀 [next-sitemap] Fetching resource: http://127.0.0.1:4000/api/v2/addresses
+🌀 [next-sitemap] Fetching resource: http://127.0.0.1:4000/api/v2/transactions?filter=validated
+🌀 [next-sitemap] Fetching resource: http://127.0.0.1:4000/api/v2/blocks?type=block
+🌀 [next-sitemap] Fetching resource: http://127.0.0.1:4000/api/v2/tokens
+🌀 [next-sitemap] Fetching resource: http://127.0.0.1:4000/api/v2/smart-contracts
+✅ [next-sitemap] Data fetched for resource: http://127.0.0.1:4000/api/v2/tokens
+✅ [next-sitemap] Data fetched for resource: http://127.0.0.1:4000/api/v2/smart-contracts
+✅ [next-sitemap] Data fetched for resource: http://127.0.0.1:4000/api/v2/blocks?type=block
+✅ [next-sitemap] Data fetched for resource: http://127.0.0.1:4000/api/v2/addresses
+✅ [next-sitemap] Data fetched for resource: http://127.0.0.1:4000/api/v2/transactions?filter=validated
+✅ [next-sitemap] Generation completed
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ indexSitemaps │ 0      │
+│ sitemaps      │ 1      │
+└───────────────┴────────┘
+-----------------------------------------------------
+ SITEMAPS 
+-----------------------------------------------------
+
+   ○ http://127.0.0.1:3000/sitemap.xml
+
+
+Done in 0.21s.
+
+📋 Here is the list of the features enabled for the running instance. 
+To adjust their configuration, please refer to the documentation - https://github.com/blockscout/frontend/blob/main/docs/ENVS.md#app-features
+    
+    [v] Advanced filter
+    [ ] My account
+    [ ] Address verification in "My account"
+    [ ] Address metadata
+    [ ] Address 3rd party widgets
+    [v] Banner ads
+    [v] Text ads
+    [v] API documentation
+    [ ] Beacon chain
+    [ ] Bridged tokens
+    [ ] Blockchain interaction (writing to contract, etc.)
+    [ ] Celo chain
+    [ ] Export data to CSV file
+    [ ] Data availability
+    [ ] DeFi dropdown
+    [ ] Easter egg badge
+    [ ] Easter egg puzzle badge
+    [ ] External transactions
+    [ ] Fault proof system
+    [ ] Flashblocks
+    [v] Gas tracker
+    [ ] Get gas button
+    [ ] Google analytics
+    [ ] GrowthBook feature flagging and A/B testing
+    [ ] Marketplace
+    [ ] MetaSuites extension
+    [ ] Mixpanel analytics
+    [ ] MUD framework
+    [ ] Multichain balance
+    [ ] Name service integration
+    [ ] OP Superchain interop explorer
+    [ ] DEX Pools
+    [ ] Public tag submission
+    [ ] Rewards service integration
+    [ ] Rollbar error monitoring
+    [ ] Rollup (L2) chain
+    [ ] Safe address tags
+    [ ] Save on gas with GasHawk
+    [ ] Solidity to UML diagrams
+    [ ] Blockchain statistics
+    [ ] SUAVE chain
+    [ ] Ton Application Chain (TAC)
+    [ ] Transaction interpretation
+    [ ] User operations
+    [ ] User profile API
+    [ ] Validators list
+    [ ] Verified tokens info
+    [v] Web3 wallet integration (add token or network to the wallet)
+    [ ] XStar score
+    [ ] ZetaChain transactions
+
+Starting Next.js application
+   ▲ Next.js 15.2.3
+   - Local:        http://localhost:3000
+   - Network:      http://0.0.0.0:3000
+
+ ✓ Starting...
+ ✓ Ready in 242ms
+(node:1) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)

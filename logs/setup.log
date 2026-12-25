@@ -1,0 +1,400 @@
+        "value": {
+         "denom": "aqdm",
+         "amount": "500000000000000000000000"
+        }
+       }
+      ],
+      "memo": "6940181bc868fd9f582e17dabcca0f0748ae7bc6@127.0.0.1:26686",
+      "timeout_height": "0",
+      "unordered": false,
+      "timeout_timestamp": null,
+      "extension_options": [],
+      "non_critical_extension_options": []
+     },
+     "auth_info": {
+      "signer_infos": [
+       {
+        "public_key": {
+         "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+         "key": "As6g1GbpuPTFPyN99lApLzZmBJcX56bkswp4wwOgczBO"
+        },
+        "mode_info": {
+         "single": {
+          "mode": "SIGN_MODE_DIRECT"
+         }
+        },
+        "sequence": "0"
+       }
+      ],
+      "fee": {
+       "amount": [
+        {
+         "denom": "aqdm",
+         "amount": "2000000000000000"
+        }
+       ],
+       "gas_limit": "200000",
+       "payer": "",
+       "granter": ""
+      },
+      "tip": null
+     },
+     "signatures": [
+      "w0Vces06WwLyStWUg/32AUcou3vpqvLXCYcsFLIsrLUa31pTcvsiUqOyuVap4j57mt7JwS6Z4PVl1ZEzkFK4lAA="
+     ]
+    },
+    {
+     "body": {
+      "messages": [
+       {
+        "@type": "/cosmos.staking.v1beta1.MsgCreateValidator",
+        "description": {
+         "moniker": "val1",
+         "identity": "",
+         "website": "",
+         "security_contact": "",
+         "details": ""
+        },
+        "commission": {
+         "rate": "0.100000000000000000",
+         "max_rate": "0.200000000000000000",
+         "max_change_rate": "0.010000000000000000"
+        },
+        "min_self_delegation": "1",
+        "delegator_address": "",
+        "validator_address": "cosmosvaloper1uk6u0kx89pufnttxsl5gph3n6gsfy4dynnq5p2",
+        "pubkey": {
+         "@type": "/cosmos.crypto.ed25519.PubKey",
+         "key": "ztrB9XVQs6XOkMEVOzmfIO5W7L9wRmmxwZNj2bQq6DU="
+        },
+        "value": {
+         "denom": "aqdm",
+         "amount": "500000000000000000000000"
+        }
+       }
+      ],
+      "memo": "9a1269a729762dd3fa2d6abd78a6bce526630be4@127.0.0.1:26666",
+      "timeout_height": "0",
+      "unordered": false,
+      "timeout_timestamp": null,
+      "extension_options": [],
+      "non_critical_extension_options": []
+     },
+     "auth_info": {
+      "signer_infos": [
+       {
+        "public_key": {
+         "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+         "key": "A1WZSOOER5JqjwiOrbtJ8snTU1intzsjsyjlWpqCL8jR"
+        },
+        "mode_info": {
+         "single": {
+          "mode": "SIGN_MODE_DIRECT"
+         }
+        },
+        "sequence": "0"
+       }
+      ],
+      "fee": {
+       "amount": [
+        {
+         "denom": "aqdm",
+         "amount": "2000000000000000"
+        }
+       ],
+       "gas_limit": "200000",
+       "payer": "",
+       "granter": ""
+      },
+      "tip": null
+     },
+     "signatures": [
+      "JFEDHWgUuOhVWT2zBLKtC8dWx4QbzKoIWkeMs15CXo8Vk5HY5KiLJOKUbXJBwkE7LusNaQjYYfidbIQMWGBuoAA="
+     ]
+    },
+    {
+     "body": {
+      "messages": [
+       {
+        "@type": "/cosmos.staking.v1beta1.MsgCreateValidator",
+        "description": {
+         "moniker": "val0",
+         "identity": "",
+         "website": "",
+         "security_contact": "",
+         "details": ""
+        },
+        "commission": {
+         "rate": "0.100000000000000000",
+         "max_rate": "0.200000000000000000",
+         "max_change_rate": "0.010000000000000000"
+        },
+        "min_self_delegation": "1",
+        "delegator_address": "",
+        "validator_address": "cosmosvaloper1lxwy5kjtzvpss2ukdhntw5kw2ga7s06050kj2e",
+        "pubkey": {
+         "@type": "/cosmos.crypto.ed25519.PubKey",
+         "key": "glvpINAwX434sGzT+bRUR89o+KT9NwwhaCSVzVsjfAo="
+        },
+        "value": {
+         "denom": "aqdm",
+         "amount": "500000000000000000000000"
+        }
+       }
+      ],
+      "memo": "9f1b9403be71c7150a21c4be750f1ec3ef290517@127.0.0.1:26656",
+      "timeout_height": "0",
+      "unordered": false,
+      "timeout_timestamp": null,
+      "extension_options": [],
+      "non_critical_extension_options": []
+     },
+     "auth_info": {
+      "signer_infos": [
+       {
+        "public_key": {
+         "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+         "key": "AhxNxLG83X3AsXTjOfjSribHh1Isn+oriYdDV8DvbJ1n"
+        },
+        "mode_info": {
+         "single": {
+          "mode": "SIGN_MODE_DIRECT"
+         }
+        },
+        "sequence": "0"
+       }
+      ],
+      "fee": {
+       "amount": [
+        {
+         "denom": "aqdm",
+         "amount": "2000000000000000"
+        }
+       ],
+       "gas_limit": "200000",
+       "payer": "",
+       "granter": ""
+      },
+      "tip": null
+     },
+     "signatures": [
+      "sjBRJpWjmEp1J2a30wc+QToztMuvTHZw6uhUtZMcO4sOU4/bQQcBwiwmLuG7LKptV1XRbAkbafQcegGjK3Gz8QE="
+     ]
+    },
+    {
+     "body": {
+      "messages": [
+       {
+        "@type": "/cosmos.staking.v1beta1.MsgCreateValidator",
+        "description": {
+         "moniker": "val2",
+         "identity": "",
+         "website": "",
+         "security_contact": "",
+         "details": ""
+        },
+        "commission": {
+         "rate": "0.100000000000000000",
+         "max_rate": "0.200000000000000000",
+         "max_change_rate": "0.010000000000000000"
+        },
+        "min_self_delegation": "1",
+        "delegator_address": "",
+        "validator_address": "cosmosvaloper1mamyuwk3h3p7d043kvcwtp023f8tllcp7053ag",
+        "pubkey": {
+         "@type": "/cosmos.crypto.ed25519.PubKey",
+         "key": "bMmr780OeaI6g/e2xieVg/CnoueTwpk/emkE8QyHV7g="
+        },
+        "value": {
+         "denom": "aqdm",
+         "amount": "500000000000000000000000"
+        }
+       }
+      ],
+      "memo": "eefdf75f69aea2216c9e97cec4607f0f44dfed5d@127.0.0.1:26676",
+      "timeout_height": "0",
+      "unordered": false,
+      "timeout_timestamp": null,
+      "extension_options": [],
+      "non_critical_extension_options": []
+     },
+     "auth_info": {
+      "signer_infos": [
+       {
+        "public_key": {
+         "@type": "/cosmos.evm.crypto.v1.ethsecp256k1.PubKey",
+         "key": "A2MQHCAxYRVaL1fwpMTkWoZobfXR1wqWQOr+5qcoImnX"
+        },
+        "mode_info": {
+         "single": {
+          "mode": "SIGN_MODE_DIRECT"
+         }
+        },
+        "sequence": "0"
+       }
+      ],
+      "fee": {
+       "amount": [
+        {
+         "denom": "aqdm",
+         "amount": "2000000000000000"
+        }
+       ],
+       "gas_limit": "200000",
+       "payer": "",
+       "granter": ""
+      },
+      "tip": null
+     },
+     "signatures": [
+      "EDCXDnVhMvNOfL/qIsxmdzQNMGTkf+cyKu8HEYq9S5FyUJ3cSTrjOjRTn9dXOD2cZ478aoMPxBRBe+ArfDwNiQA="
+     ]
+    }
+   ]
+  },
+  "gov": {
+   "starting_proposal_id": "1",
+   "deposits": [],
+   "votes": [],
+   "proposals": [],
+   "deposit_params": null,
+   "voting_params": null,
+   "tally_params": null,
+   "params": {
+    "min_deposit": [
+     {
+      "denom": "aqdm",
+      "amount": "10000000"
+     }
+    ],
+    "max_deposit_period": "20s",
+    "voting_period": "20s",
+    "quorum": "0.334000000000000000",
+    "threshold": "0.500000000000000000",
+    "veto_threshold": "0.334000000000000000",
+    "min_initial_deposit_ratio": "0.000000000000000000",
+    "proposal_cancel_ratio": "0.500000000000000000",
+    "proposal_cancel_dest": "",
+    "expedited_voting_period": "10s",
+    "expedited_threshold": "0.667000000000000000",
+    "expedited_min_deposit": [
+     {
+      "denom": "aqdm",
+      "amount": "50000000"
+     }
+    ],
+    "burn_vote_quorum": false,
+    "burn_proposal_deposit_prevote": false,
+    "burn_vote_veto": true,
+    "min_deposit_ratio": "0.010000000000000000"
+   },
+   "constitution": ""
+  },
+  "ibc": {
+   "client_genesis": {
+    "clients": [],
+    "clients_consensus": [],
+    "clients_metadata": [],
+    "params": {
+     "allowed_clients": [
+      "*"
+     ]
+    },
+    "create_localhost": false,
+    "next_client_sequence": "0"
+   },
+   "connection_genesis": {
+    "connections": [],
+    "client_connection_paths": [],
+    "next_connection_sequence": "0",
+    "params": {
+     "max_expected_time_per_block": "30000000000"
+    }
+   },
+   "channel_genesis": {
+    "channels": [],
+    "acknowledgements": [],
+    "commitments": [],
+    "receipts": [],
+    "send_sequences": [],
+    "recv_sequences": [],
+    "ack_sequences": [],
+    "next_channel_sequence": "0"
+   },
+   "client_v2_genesis": {
+    "counterparty_infos": []
+   },
+   "channel_v2_genesis": {
+    "acknowledgements": [],
+    "commitments": [],
+    "receipts": [],
+    "async_packets": [],
+    "send_sequences": []
+   }
+  },
+  "mint": {
+   "minter": {
+    "inflation": "0.000000000000000000",
+    "annual_provisions": "0.000000000000000000"
+   },
+   "params": {
+    "mint_denom": "aqdm",
+    "inflation_rate_change": "0.000000000000000000",
+    "inflation_max": "0.000000000000000000",
+    "inflation_min": "0.000000000000000000",
+    "goal_bonded": "0.670000000000000000",
+    "blocks_per_year": "6311520",
+    "max_supply": "0"
+   }
+  },
+  "monetary": {
+   "start_time": "",
+   "total_issued": "0",
+   "total_burned": "0",
+   "enforce_genesis_supply": true,
+   "security_fund": "10000000000000000000000000",
+   "security_fund_released": "0"
+  },
+  "slashing": {
+   "params": {
+    "signed_blocks_window": "100",
+    "min_signed_per_window": "0.500000000000000000",
+    "downtime_jail_duration": "600s",
+    "slash_fraction_double_sign": "0.050000000000000000",
+    "slash_fraction_downtime": "0.010000000000000000"
+   },
+   "signing_infos": [],
+   "missed_blocks": []
+  },
+  "staking": {
+   "params": {
+    "unbonding_time": "1814400s",
+    "max_validators": 100,
+    "max_entries": 7,
+    "historical_entries": 10000,
+    "bond_denom": "aqdm",
+    "min_commission_rate": "0.000000000000000000"
+   },
+   "last_total_power": "0",
+   "last_validator_powers": [],
+   "validators": [],
+   "delegations": [],
+   "unbonding_delegations": [],
+   "redelegations": [],
+   "exported": false
+  },
+  "transfer": {
+   "port_id": "transfer",
+   "denoms": [],
+   "params": {
+    "send_enabled": true,
+    "receive_enabled": true
+   },
+   "total_escrowed": []
+  },
+  "upgrade": {},
+  "vesting": {}
+ }
+}
++ /home/runner/work/qedem/qedem/bin/ownershipd genesis validate-genesis --home /home/runner/work/qedem/qedem/.localnet/node0
+File at /home/runner/work/qedem/qedem/.localnet/node0/config/genesis.json is a valid genesis file
