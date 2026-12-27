@@ -1,8 +1,8 @@
 # Run a Qedem testnet validator
 
-Last checked: 20 December 2026, with the released binary. Steps 2 to 5 (install, create, configure, start) were
-run on a fresh node, which joined the live chain by state sync. Steps 6 to 8 (account, create the validator,
-unjail) were run on a separate local copy of the network.
+Last checked: 27 December 2026, with the `testnet-2` binary. Steps 2 to 4 (install, create, configure) were run on
+a fresh node, which joined the live chain by state sync in about three minutes. Steps 5 to 8 (systemd, account, create the
+validator, unjail) were checked on 20 December, with the version before.
 Every node keeps at least the last 100,000 blocks (about 5.6 days), so a new node starts from a recent snapshot, not from block 1.
 
 Qedem is an EVM chain whose validators sign every block with **ML-DSA-65**, the NIST post-quantum
@@ -54,13 +54,10 @@ Use SSH keys and turn off password login (`PasswordAuthentication no` in `/etc/s
 
 ## 2. Install the binary
 ```bash
-# Ubuntu 24.04 or newer (glibc 2.38+):
-REL=https://github.com/qedem-network/qedem/releases/download/testnet-1
+# one file for Ubuntu 22.04 and newer (glibc 2.34+):
+REL=https://github.com/qedem-network/qedem/releases/download/testnet-2
 curl -fLo /tmp/ownershipd-pq.gz $REL/qedemd-linux-amd64.gz
-echo "5b908dbedb5b2eec154a8246c96422f185f857ded142195f9397b978db8f4404  /tmp/ownershipd-pq.gz" | sha256sum -c -
-# Ubuntu 22.04 instead: $REL/qedemd-linux-amd64-glibc2.35.gz with
-#   8df3d55a7db6b2b210ac7a62720d666d014d1acf8dda7cca3c2e5c409cfb7d8c
-# The release's SHA256SUMS lists both, and the genesis.
+echo "a4f731956e3818669210edc4773fa6e130384b1d0bd6755f322beb1cf16cef00  /tmp/ownershipd-pq.gz" | sha256sum -c -
 gunzip -c /tmp/ownershipd-pq.gz > /usr/local/bin/ownershipd-pq
 chmod 755 /usr/local/bin/ownershipd-pq
 ```

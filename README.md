@@ -5,8 +5,8 @@ Qedem (coin: **QDM**) is an EVM blockchain whose validators sign every block wit
 It runs Solidity contracts and works with MetaMask and the usual Ethereum tools.
 
 Credit where it is due: the node is [Cosmos EVM](https://github.com/cosmos/evm), and the ML-DSA-65
-validator keys come from its upcoming Cosmos SDK v0.55 / CometBFT v0.40 line, which is not released
-yet. We build from a pinned commit of that line (see `scripts/build.sh`). What this repository adds:
+validator keys come from its Cosmos SDK v0.55 / CometBFT v0.40 line. We build from the official release
+v0.8.0, pinned by commit (see `scripts/build.sh`). What this repository adds:
 the money schedule, the constitution, an ML-DSA-65 verification precompile, the contracts and the tests.
 
 A rule set built into the chain, the *constitution*, refuses any message that could freeze or
@@ -49,8 +49,8 @@ not depend on any third-party code. `go test ./...` inside `protocol/` checks th
 
 ## What the testnet runs
 
-The tag **`testnet-2`** is the code of the live testnet from the upgrade `qedem-2`, planned for 27 December 2026,
-about 08:00 UTC. It is built on Cosmos EVM v0.8.0. Until that block the testnet runs the tag `testnet-1`.
+The tag **`testnet-2`** is the code of the live testnet since the upgrade `qedem-2` on 27 December 2026
+(block 320,461). It is built on Cosmos EVM v0.8.0. Before that block the testnet ran the tag `testnet-1`.
 
 With `testnet-2`, a passed vote may move three *dials*, only in one direction, by a bounded step and inside
 fixed limits: the fee floor (down), the block gas limit (up, at most 100M) and the downtime penalty (milder).
