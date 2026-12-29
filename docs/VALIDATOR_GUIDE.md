@@ -237,9 +237,11 @@ ownershipd-pq tx slashing unjail --from val --chain-id qedem-testnet-1 --keyring
 Independent operators who run a testnet validator share a pool of **3,000,000 QDM** at mainnet genesis.
 
 **To qualify:**
-- **Sign at least 95% of blocks,** from the day your validator joins until the testnet period ends.
+- **Sign at least 95% of blocks,** from the day your validator joins until the testnet period ends. Blocks made while your validator is jailed count as missed.
 - **Install upgrades on time,** within the window given in each announcement.
 - **Never double sign.**
+
+**Check where you stand:** InnoS, an independent validator, shows every validator's uptime since it joined: https://explorer.innos.one/qedem-testnet/staking. You don't need to connect a wallet to see it. Our own signing record decides who qualifies.
 
 **How it is paid:**
 - **As locked stake.** You can stake it from mainnet genesis, but you can't transfer it until it unlocks. It unlocks gradually over 12 months.
