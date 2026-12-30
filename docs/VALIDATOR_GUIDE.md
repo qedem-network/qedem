@@ -228,10 +228,35 @@ ownershipd-pq tx slashing unjail --from val --chain-id qedem-testnet-1 --keyring
 - The `latest_block_height` from step 5 must keep rising.
 - An alert when the height stops for over a minute catches most problems before a jail.
 
-**Upgrades** are announced on the Qedem channels:
+## 9. Upgrades
+Every upgrade is an on-chain vote. When it passes, the whole network switches at the same block. Upgrades are also
+announced on the Qedem channels.
+
+**Automatic (recommended).** Your node fetches the voted version ahead of time and switches by itself. As root:
+```bash
+git clone --depth 1 https://github.com/qedem-network/qedem /opt/qedem-tools
+/opt/qedem-tools/scripts/validator/auto_upgrade.sh on        # restarts the node once
+```
+
+What happens then:
+1. The plan on the chain names the file and its SHA-256, so what you run is exactly what was voted for.
+2. Every minute your node looks for a plan. It downloads the file, checks the SHA-256 and tries it on your machine.
+3. At the upgrade block the node stops by itself, and the new version starts in its place within seconds.
+
+- **If the file can't be fetched or is wrong,** it is not installed. The node stops at the upgrade block, tries again every minute and goes on by itself once the file is right.
+- **To get a message** when an upgrade is ready or fails, turn it on with `ALERT_URL=https://ntfy.sh/a-name-only-you-know` before the command, and subscribe to that name in the ntfy app. Anyone who knows the name can read it, so choose a long random one.
+- **State now:** `/opt/qedem-tools/scripts/validator/auto_upgrade.sh status`
+- **To go back to installing by hand:** the same command with `off`.
+- **Your own build:** put it at `~/.qedem/versions/<plan name>/bin/ownershipd-pq` before the upgrade block. It is used as it is.
+- **What it can't do:** it never installs anything without a passed vote, never touches your keys, and doesn't run as root. Today the Qedem team's validators hold most of the voting power, so read the announcement before each upgrade. That is also why we want more independent validators.
+- **If you already use Cosmovisor,** keep it: the plan has the file in the format it reads.
+
+**By hand.** At the upgrade block your node stops by itself and logs `UPGRADE NEEDED`. Not before that:
 1. Stop the node: `systemctl stop qedemd`.
 2. Replace `/usr/local/bin/ownershipd-pq` and check its SHA-256.
 3. Start it again: `systemctl start qedemd`.
+
+A node that is late misses blocks and is jailed after about 6.5 hours. The rest of the network goes on.
 
 ## Reward for testnet validators
 Independent operators who run a testnet validator share a pool of **3,000,000 QDM** at mainnet genesis.
