@@ -221,7 +221,9 @@ ownershipd-pq tx slashing unjail --from val --chain-id qedem-testnet-1 --keyring
 **Your validator key is `~/.qedem/config/priv_validator_key.json`:**
 - Keep one copy offline, encrypted, for example on a USB stick in a safe place. **Never in cloud storage, never sent to anyone.**
 - **Never run two nodes with the same key at the same time.** That is double signing.
-- **To move servers:** stop the old node and make sure it cannot restart, then start the new one.
+- **To move servers:** stop the old node and make sure it cannot restart. Copy `config/priv_validator_key.json` and the
+  latest `data/priv_validator_state.json` to the new server, and only then start the new node. The second file records the
+  last block you signed, and it protects you from double signing.
 
 **Watch it:**
 - `journalctl -u qedemd -f` shows the log.
